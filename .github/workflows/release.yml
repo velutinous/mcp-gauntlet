@@ -1,10 +1,13 @@
 name: Release
+# Releases whenever package.json's version has no tag yet: bump the version, update CHANGELOG.md, merge.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
   id-token: write
+concurrency: release
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -12,18 +15,39 @@ jobs:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 0
+      - id: version
+        run: |
+          v="v$(node -p 'require("./package.json").version')"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
+          echo "major=${v%%.*}" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$v" >/dev/null; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.version.outputs.exists == 'false'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - run: npm ci
-      - run: npm test
-      - name: Publish to npm (skipped until NPM_TOKEN is set)
-        if: ${{ env.NPM_TOKEN != '' }}
+      - if: steps.version.outputs.exists == 'false'
+        run: npm ci && npm test
+      - name: Tag, move the major tag, and publish the GitHub release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          MAJOR: ${{ steps.version.outputs.major }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG"
+          git tag -f "$MAJOR"
+          git push origin "$TAG"
+          git push -f origin "$MAJOR"
+          # Release notes: this version's section of CHANGELOG.md
+          awk -v v="${TAG#v}" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
+      - name: Publish to npm (runs once NPM_TOKEN is set)
+        if: steps.version.outputs.exists == 'false' && env.NPM_TOKEN != ''
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag || true
-        env:
-          GH_TOKEN: ${{ github.token }}
