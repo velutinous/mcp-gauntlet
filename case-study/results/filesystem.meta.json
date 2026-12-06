@@ -1,0 +1,17 @@
+{
+  "server": {
+    "id": "filesystem",
+    "registry": "npm",
+    "package": "@modelcontextprotocol/server-filesystem",
+    "version": "2.4.2",
+    "command": "npx -y @modelcontextprotocol/server-filesystem@2.4.2 /tmp/case-study-fs"
+  },
+  "date": "2026-12-06T16:12:22Z",
+  "mcp_gauntlet": {
+    "version": "0.2.0",
+    "commit": "c8158a4c69b0da85ab57f20a2a2cf5e4ae1655c6"
+  },
+  "run": "https://github.com/velutinous/mcp-gauntlet/actions/runs/47671549506",
+  "inspect_exit": 0,
+  "check_exit": 0
+}

@@ -25,3 +25,13 @@ jq -n \
 
 echo "$ID: inspect exit $inspect_exit, check exit $check_exit (0 clean, 1 findings at or above --fail-on, 2 could not connect)"
 cat "$out/$ID.check.log" >&2
+
+# Also print the results to the job log, so they can be read without downloading the artifact.
+for f in "$ID.json" "$ID.meta.json" "$ID.surface.json"; do
+  echo "::group::$f"
+  echo "BEGIN $f"
+  cat "$out/$f"
+  echo
+  echo "END $f"
+  echo "::endgroup::"
+done
