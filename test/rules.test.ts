@@ -115,4 +115,25 @@ describe("docs and budget", () => {
     const f = check(tools, { totalTokens: 2000 }).find((x) => x.rule === "budget/tokens");
     expect(f?.message).toMatch(/~\d+ tokens.*Heaviest: tool_/);
   });
+  it("stays quiet at 40 tools by default and warns above it", () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ok(`tool_${i}`));
+    expect(rulesHit(check(many(40), { totalTokens: 1e9 }))).not.toContain("budget/tool-count");
+    const f = check(many(41), { totalTokens: 1e9 }).filter((x) => x.rule === "budget/tool-count");
+    expect(f.map((x) => x.severity)).toEqual(["warning"]);
+    expect(f[0].message).toMatch(/41 tools/);
+  });
+  it("honours a configured tool-count threshold", () => {
+    const tools = Array.from({ length: 12 }, (_, i) => ok(`tool_${i}`));
+    expect(rulesHit(check(tools, { tools: 10 }))).toContain("budget/tool-count");
+    expect(rulesHit(check(tools, { tools: 20 }))).not.toContain("budget/tool-count");
+  });
+  it("is an OpenAI error above 128 tools, and only when OpenAI is selected", () => {
+    const tools = Array.from({ length: 129 }, (_, i) => ok(`tool_${i}`));
+    const f = check(tools, { totalTokens: 1e9 }).filter((x) => x.rule === "budget/tool-count");
+    const err = f.find((x) => x.severity === "error");
+    expect(err?.clients).toEqual(["openai"]);
+    expect(err?.message).toMatch(/129 tools.*128/);
+    const noOpenai = check(tools, { totalTokens: 1e9, clients: ["claude", "cursor"] }).filter((x) => x.rule === "budget/tool-count");
+    expect(noOpenai.map((x) => x.severity)).toEqual(["warning"]);
+  });
 });

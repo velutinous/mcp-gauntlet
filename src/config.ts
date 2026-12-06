@@ -22,7 +22,7 @@ export interface Config {
   clients?: ClientId[];
   disable?: string[];
   failOn?: Severity;
-  budget?: { totalTokens?: number; descriptionChars?: number };
+  budget?: { totalTokens?: number; descriptionChars?: number; tools?: number };
   lockfile?: string;
   calls?: SmokeCall[];
 }

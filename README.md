@@ -61,6 +61,7 @@ It exits `0` when no client is broken, `1` when something will fail, and `2` whe
 | | `enum` only on strings, no empty values; no `$ref`/`oneOf`/`allOf`/`const`/type arrays; no free-form objects | Gemini |
 | | `outputSchema` is an object, and smoke-call `structuredContent` matches it | all |
 | **Docs and cost** | Tools have real descriptions; descriptions stay within budget; params are described | all |
+| | No more than 128 tools; warn above `budget.tools` (default 40), since every enabled server shares the per-request cap | OpenAI (error), all |
 | | `readOnlyHint` / `destructiveHint` annotations, so clients know when to ask the user | all |
 | | Token cost of the whole tool list, with the heaviest tools named | all |
 
