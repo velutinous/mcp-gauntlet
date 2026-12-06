@@ -1,5 +1,5 @@
 name: mcp-gauntlet
-description: Test an MCP server against Claude, Claude Code, Cursor, OpenAI and Gemini rules, catch breaking changes, and run smoke calls.
+description: Test an MCP server against Claude, Claude Code, Cursor, OpenAI, Gemini and VS Code rules, catch breaking changes, and run smoke calls.
 author: mcp-gauntlet contributors
 branding:
   icon: shield
@@ -15,7 +15,7 @@ inputs:
     description: Name users register the server under (drives Claude Code / Cursor name-length limits).
     required: false
   clients:
-    description: Comma list of clients to check (mcp, claude, claude-code, cursor, openai, gemini). Default all.
+    description: Comma list of clients to check (mcp, claude, claude-code, cursor, openai, gemini, vscode). Default all.
     required: false
   fail-on:
     description: error, warning or info.

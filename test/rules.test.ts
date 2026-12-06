@@ -136,4 +136,16 @@ describe("docs and budget", () => {
     const noOpenai = check(tools, { totalTokens: 1e9, clients: ["claude", "cursor"] }).filter((x) => x.rule === "budget/tool-count");
     expect(noOpenai.map((x) => x.severity)).toEqual(["warning"]);
   });
+  it("is a VS Code error above 128 tools, and only when VS Code is selected", () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ok(`tool_${i}`));
+    const at = check(many(128), { totalTokens: 1e9, clients: ["vscode"] }).filter((x) => x.rule === "budget/tool-count");
+    expect(at.map((x) => x.severity)).toEqual(["warning"]);
+    const over = check(many(129), { totalTokens: 1e9, clients: ["vscode"] }).filter((x) => x.rule === "budget/tool-count");
+    const err = over.find((x) => x.severity === "error");
+    expect(err?.clients).toEqual(["vscode"]);
+    expect(err?.message).toMatch(/129 tools: VS Code allows at most 128/);
+    expect(err?.fix).toMatch(/virtualTools/);
+    const noVscode = check(many(129), { totalTokens: 1e9, clients: ["openai"] }).filter((x) => x.rule === "budget/tool-count" && x.clients.includes("vscode"));
+    expect(noVscode).toEqual([]);
+  });
 });

@@ -10,6 +10,8 @@ Severities:
 
 A finding marked `mcp` affects every client, so it counts against all of them in the summary.
 
+The `vscode` client (VS Code with GitHub Copilot) only has rules that VS Code documents itself. So far that is the 128-tool cap in `budget/tool-count`. VS Code's docs (read 2026-12-06) state no limits on tool name length, schema features or description length, so mcp-gauntlet does not guess any. VS Code sends tools to the model the user picks, so also select the clients for the model providers your users are likely to choose.
+
 ## Protocol
 
 ### `protocol/tools-list` (error)
@@ -84,8 +86,8 @@ Parameters without a `description` or `title`.
 ### `budget/tokens` (warning)
 An estimate of what your tool list costs on every request (about 3.5 characters per token of JSON), compared with `budget.totalTokens` (default 8000). The finding names the heaviest tools.
 
-### `budget/tool-count` (error: OpenAI; warning)
-Clients cap how many tools one request may carry, and that cap is shared by every server the user has enabled. The OpenAI API rejects more than 128 (`Invalid 'tools': array too long. Expected an array with maximum length 128`, error code `array_above_max_length`), so a server with more than 128 tools is an error for OpenAI. VS Code documents the same cap: "A chat request can have a maximum of 128 tools enabled at a time" ([VS Code docs](https://code.visualstudio.com/docs/copilot/chat/chat-tools)). Separately, a server with more than `budget.tools` tools (default 40) gets a warning, because it leaves little room for the user's other servers. 40 is a judgement, not a client limit: Cursor used to send only the first 40 tools, but it no longer publishes a fixed number. Set `budget.tools` in `mcp-gauntlet.json` to change it.
+### `budget/tool-count` (error: OpenAI, VS Code; warning)
+Clients cap how many tools one request may carry, and that cap is shared by every server the user has enabled. The OpenAI API rejects more than 128 (`Invalid 'tools': array too long. Expected an array with maximum length 128`, error code `array_above_max_length`), so a server with more than 128 tools is an error for OpenAI. VS Code documents the same cap: "A chat request can have a maximum of 128 tools enabled at a time" ([VS Code docs, *Use tools in chat*, FAQ](https://code.visualstudio.com/docs/copilot/chat/chat-tools), read 2026-12-06), and shows `Cannot have more than 128 tools per request` above it, so it is an error for the `vscode` client too. The fix mentions VS Code's own ways out: deselecting tools in the tool picker, or the `github.copilot.chat.virtualTools.threshold` setting, which groups large tool sets. Separately, a server with more than `budget.tools` tools (default 40) gets a warning, because it leaves little room for the user's other servers. 40 is a judgement, not a client limit: Cursor used to send only the first 40 tools, but it no longer publishes a fixed number. Set `budget.tools` in `mcp-gauntlet.json` to change it.
 
 ## Smoke calls
 

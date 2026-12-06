@@ -24,6 +24,7 @@ describe("cli against real servers", () => {
     expect(r.code).toBe(0);
     expect(r.out).toContain("fixture-good 1.0.0");
     expect(r.out).toMatch(/✔ Claude Code/);
+    expect(r.out).toMatch(/✔ VS Code/);
     expect(r.out).toContain("0 errors");
   });
 
@@ -77,7 +78,7 @@ describe("cli against real servers", () => {
 
   it("emits markdown and GitHub annotations", () => {
     const md = run(["--format", "markdown", "--", "node", fixture, "bad"]).out;
-    expect(md).toContain("| MCP spec | Claude | Claude Code | Cursor | OpenAI | Gemini |");
+    expect(md).toContain("| MCP spec | Claude | Claude Code | Cursor | OpenAI | Gemini | VS Code |");
     expect(md).toContain("❌");
     const dir = mkdtempSync(join(tmpdir(), "gauntlet-"));
     const summary = join(dir, "summary.md");

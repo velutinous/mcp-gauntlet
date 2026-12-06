@@ -4,7 +4,7 @@
 
 **Run your MCP server through every client's rules before your users hit them.**
 
-Claude, Claude Code, Cursor, OpenAI and Gemini each reject different tool names and JSON Schema features.<br>
+Claude, Claude Code, Cursor, OpenAI, Gemini and VS Code each reject different tool names and JSON Schema features.<br>
 mcp-gauntlet connects to your server like a real client does, and tells you what will break, where, and how to fix it.
 
 [![CI](https://github.com/velutinous/mcp-gauntlet/actions/workflows/ci.yml/badge.svg)](https://github.com/velutinous/mcp-gauntlet/actions/workflows/ci.yml)
@@ -61,7 +61,7 @@ It exits `0` when no client is broken, `1` when something will fail, and `2` whe
 | | `enum` only on strings, no empty values; no `$ref`/`oneOf`/`allOf`/`const`/type arrays; no free-form objects | Gemini |
 | | `outputSchema` is an object, and smoke-call `structuredContent` matches it | all |
 | **Docs and cost** | Tools have real descriptions; descriptions stay within budget; params are described | all |
-| | No more than 128 tools; warn above `budget.tools` (default 40), since every enabled server shares the per-request cap | OpenAI (error), all |
+| | No more than 128 tools; warn above `budget.tools` (default 40), since every enabled server shares the per-request cap | OpenAI and VS Code (error), all |
 | | `readOnlyHint` / `destructiveHint` annotations, so clients know when to ask the user | all |
 | | Token cost of the whole tool list, with the heaviest tools named | all |
 
@@ -137,7 +137,7 @@ Findings appear as annotations on the run, and a per-client pass/fail table is w
 | `command` | | Command that starts a stdio server |
 | `url` | | Streamable HTTP URL (start the server in an earlier step) |
 | `name` | server name | Alias users register the server under |
-| `clients` | all | `mcp,claude,claude-code,cursor,openai,gemini` |
+| `clients` | all | `mcp,claude,claude-code,cursor,openai,gemini,vscode` |
 | `fail-on` | `error` | `error`, `warning` or `info` |
 | `allow-breaking` | `false` | Report lockfile breaks without failing |
 | `args` | | Extra CLI flags |

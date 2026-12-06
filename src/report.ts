@@ -40,7 +40,7 @@ export function groupByTarget(findings: Finding[]): [string, Finding[]][] {
     .sort((a, b) => worst(a[1]) - worst(b[1]) || a[0].localeCompare(b[0]));
 }
 
-const LABEL: Record<ClientId, string> = { mcp: "MCP spec", claude: "Claude", "claude-code": "Claude Code", cursor: "Cursor", openai: "OpenAI", gemini: "Gemini" };
+const LABEL: Record<ClientId, string> = { mcp: "MCP spec", claude: "Claude", "claude-code": "Claude Code", cursor: "Cursor", openai: "OpenAI", gemini: "Gemini", vscode: "VS Code" };
 
 export function formatText(r: Report, color: boolean, verbose = false): string {
   const c = (code: number, s: string) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);

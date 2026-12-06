@@ -1,8 +1,8 @@
 export type Severity = "error" | "warning" | "info";
 
-export type ClientId = "mcp" | "claude" | "claude-code" | "cursor" | "openai" | "gemini";
+export type ClientId = "mcp" | "claude" | "claude-code" | "cursor" | "openai" | "gemini" | "vscode";
 
-export const ALL_CLIENTS: ClientId[] = ["mcp", "claude", "claude-code", "cursor", "openai", "gemini"];
+export const ALL_CLIENTS: ClientId[] = ["mcp", "claude", "claude-code", "cursor", "openai", "gemini", "vscode"];
 
 export interface JsonSchema {
   [key: string]: unknown;

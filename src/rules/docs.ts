@@ -4,8 +4,10 @@ import { estimateTokens } from "../tokens.js";
 
 /** Per-request tool caps are shared by every server a user enables, so one server should leave room. */
 export const DEFAULT_TOOL_BUDGET = 40;
-/** OpenAI API: "Invalid 'tools': array too long. Expected an array with maximum length 128". VS Code Copilot caps a chat request at 128 too. */
+/** OpenAI API: "Invalid 'tools': array too long. Expected an array with maximum length 128". */
 export const OPENAI_MAX_TOOLS = 128;
+/** "A chat request can have a maximum of 128 tools enabled at a time." code.visualstudio.com/docs/copilot/chat/chat-tools, FAQ. */
+export const VSCODE_MAX_TOOLS = 128;
 
 export const docRules: Rule[] = [
   {
@@ -78,7 +80,10 @@ export const docRules: Rule[] = [
       const limit = budget.tools ?? DEFAULT_TOOL_BUDGET;
       const out: Finding[] = [];
       if (n > OPENAI_MAX_TOOLS && clients.has("openai")) {
-        out.push({ rule: "budget/tool-count", severity: "error", clients: ["openai"], target: "server", message: `${n} tools: the OpenAI API rejects any request with more than ${OPENAI_MAX_TOOLS} tools ("array too long"), so no request that includes this server can succeed. VS Code Copilot has the same ${OPENAI_MAX_TOOLS}-tool cap per chat request.`, fix: "Split the server into smaller ones by area, or merge tools that differ only by a parameter." });
+        out.push({ rule: "budget/tool-count", severity: "error", clients: ["openai"], target: "server", message: `${n} tools: the OpenAI API rejects any request with more than ${OPENAI_MAX_TOOLS} tools ("array too long"), so no request that includes this server can succeed.`, fix: "Split the server into smaller ones by area, or merge tools that differ only by a parameter." });
+      }
+      if (n > VSCODE_MAX_TOOLS && clients.has("vscode")) {
+        out.push({ rule: "budget/tool-count", severity: "error", clients: ["vscode"], target: "server", message: `${n} tools: VS Code allows at most ${VSCODE_MAX_TOOLS} tools per chat request across every enabled tool ("Cannot have more than ${VSCODE_MAX_TOOLS} tools per request"), so this server cannot be enabled in full.`, fix: "Split the server into smaller ones by area, or tell VS Code users to deselect tools in the tool picker or turn on github.copilot.chat.virtualTools.threshold." });
       }
       if (n > limit) {
         out.push({ rule: "budget/tool-count", severity: "warning", clients: ["mcp"], target: "server", message: `${n} tools (budget ${limit}). Clients cap tools per request across every server the user has enabled (128 in VS Code and the OpenAI API), so a large server crowds out others or gets tools dropped.`, fix: "Group related actions behind one tool with an action parameter, or offer focused servers users can enable separately." });
