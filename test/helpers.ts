@@ -6,12 +6,12 @@ export function surfaceOf(tools: ToolDef[]): Surface {
   return { server: { name: "t", version: "1" }, tools, prompts: [], resources: [] };
 }
 
-export function check(tools: ToolDef[], opts: { alias?: string; clients?: ClientId[]; totalTokens?: number; descriptionChars?: number } = {}) {
+export function check(tools: ToolDef[], opts: { alias?: string; clients?: ClientId[]; totalTokens?: number; descriptionChars?: number; tools?: number } = {}) {
   return runRules({
     surface: surfaceOf(tools),
     serverAlias: opts.alias ?? "srv",
     clients: new Set(opts.clients ?? ALL_CLIENTS),
-    budget: { totalTokens: opts.totalTokens ?? 8000, descriptionChars: opts.descriptionChars ?? 1024 },
+    budget: { totalTokens: opts.totalTokens ?? 8000, descriptionChars: opts.descriptionChars ?? 1024, ...(opts.tools !== undefined ? { tools: opts.tools } : {}) },
   });
 }
 

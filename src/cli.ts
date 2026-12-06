@@ -11,6 +11,7 @@ import { runSmoke, type SmokeResult } from "./smoke.js";
 import { loadConfig, type Config } from "./config.js";
 import { buildReport, formatGithub, formatMarkdown, formatText } from "./report.js";
 import { estimateTokens } from "./tokens.js";
+import { DEFAULT_TOOL_BUDGET } from "./rules/docs.js";
 
 const VERSION: string = createRequire(import.meta.url)("../package.json").version;
 const DEFAULT_LOCK = "mcp-gauntlet.lock.json";
@@ -142,7 +143,7 @@ async function main(argv: string[]): Promise<number> {
         surface,
         serverAlias,
         clients: new Set(clients),
-        budget: { totalTokens: config.budget?.totalTokens ?? 8000, descriptionChars: config.budget?.descriptionChars ?? 1024 },
+        budget: { totalTokens: config.budget?.totalTokens ?? 8000, descriptionChars: config.budget?.descriptionChars ?? 1024, tools: config.budget?.tools ?? DEFAULT_TOOL_BUDGET },
       },
       disabled,
     );
