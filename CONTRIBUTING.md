@@ -13,6 +13,7 @@ npm install
 npm test          # builds, then runs the unit tests and the CLI against the fixture servers
 npm run lint      # type-check
 node dist/cli.js --name acme-tracker -- node examples/demo-server.mjs
+npm run demo:svg  # regenerate assets/demo.svg after changing output; a test fails if it is stale
 ```
 
 Adding a rule:

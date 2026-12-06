@@ -11,7 +11,7 @@ mcp-gauntlet connects to your server like a real client does, and tells you what
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)
 
-<img src="assets/demo.png" alt="mcp-gauntlet output: per-client pass/fail and fixes for each tool" width="900">
+<img src="assets/demo.svg" alt="mcp-gauntlet run against a demo server: Claude, Claude Code, OpenAI and Gemini fail, with each error and its fix" width="850">
 
 </div>
 
