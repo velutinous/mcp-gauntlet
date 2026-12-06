@@ -11,8 +11,6 @@ concurrency: release
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,15 +21,16 @@ jobs:
           echo "tag=$v" >> "$GITHUB_OUTPUT"
           echo "major=${v%%.*}" >> "$GITHUB_OUTPUT"
           if git rev-parse -q --verify "refs/tags/$v" >/dev/null; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
-          # Publish whenever this version is missing from npm, so a release tagged before NPM_TOKEN existed still reaches npm.
+          # Stage on npm whenever this version is missing there (trusted publishing via OIDC, no token).
           name="$(node -p 'require("./package.json").name')"
           if npm view "$name@${v#v}" version >/dev/null 2>&1; then echo "on_npm=true" >> "$GITHUB_OUTPUT"; else echo "on_npm=false" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.version.outputs.exists == 'false' || (steps.version.outputs.on_npm == 'false' && env.NPM_TOKEN != '')
+      - if: steps.version.outputs.exists == 'false' || steps.version.outputs.on_npm == 'false'
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
-      - if: steps.version.outputs.exists == 'false' || (steps.version.outputs.on_npm == 'false' && env.NPM_TOKEN != '')
+          package-manager-cache: false
+      - if: steps.version.outputs.exists == 'false' || steps.version.outputs.on_npm == 'false'
         run: npm ci && npm test
       - name: Tag, move the major tag, and publish the GitHub release
         if: steps.version.outputs.exists == 'false'
@@ -49,8 +48,8 @@ jobs:
           # Release notes: this version's section of CHANGELOG.md
           awk -v v="${TAG#v}" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
           gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
-      - name: Publish to npm (runs once NPM_TOKEN is set)
-        if: steps.version.outputs.on_npm == 'false' && env.NPM_TOKEN != ''
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Stage the release on npm (a maintainer approves it under Staged Packages)
+        if: steps.version.outputs.on_npm == 'false'
+        run: |
+          npm install -g npm@latest
+          npm stage publish --access public
