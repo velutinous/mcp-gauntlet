@@ -11,6 +11,7 @@ import { runSmoke, type SmokeResult } from "./smoke.js";
 import { loadConfig, type Config } from "./config.js";
 import { buildReport, formatGithub, formatMarkdown, formatText } from "./report.js";
 import { estimateTokens } from "./tokens.js";
+import { parseSurface } from "./surface.js";
 import { DEFAULT_TOOL_BUDGET } from "./rules/docs.js";
 
 const VERSION: string = createRequire(import.meta.url)("../package.json").version;
@@ -33,7 +34,8 @@ Options
   --lock <file>         lockfile to compare against (default: ${DEFAULT_LOCK} if present)
   --allow-breaking      do not fail on breaking changes against the lockfile
   --disable <rules>     comma list of rule ids to skip
-  --surface <file>      check a saved JSON surface (from inspect --json) instead of a live server
+  --surface <file>      check saved JSON instead of a live server: an inspect --json
+                        dump, a tools/list result, or an array of tools
   --header <k: v>       HTTP header, repeatable (e.g. "Authorization: Bearer $TOKEN")
   --env <K=V>           environment variable for the stdio server, repeatable
   --sse                 use the legacy SSE transport for --url
@@ -105,7 +107,18 @@ async function main(argv: string[]): Promise<number> {
   let session: Session | null = null;
   let surface: Surface;
   if (values.surface) {
-    surface = JSON.parse(readFileSync(resolve(values.surface), "utf8")) as Surface;
+    const file = resolve(values.surface);
+    let data: unknown;
+    try {
+      data = JSON.parse(readFileSync(file, "utf8"));
+    } catch (e) {
+      fail(`cannot read --surface ${values.surface}: ${(e as Error).message}`);
+    }
+    try {
+      surface = parseSurface(data, file);
+    } catch (e) {
+      fail(`--surface ${values.surface}: ${(e as Error).message}`);
+    }
   } else {
     const target = resolveTarget(values, command, config);
     try {

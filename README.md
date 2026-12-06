@@ -161,7 +161,7 @@ mcp-gauntlet rules
 | `--fail-on <sev>` | Lowest severity that fails the run (default `error`) |
 | `--lock <file>` / `--allow-breaking` | Lockfile path / do not fail on breaks |
 | `--disable <rules>` | Comma list of rule ids to skip |
-| `--surface <file>` | Check a saved `inspect --json` dump, with no server needed |
+| `--surface <file>` | Check saved JSON with no server running: an `inspect --json` dump, a `tools/list` result (`{"tools": [...]}`, bare or in its JSON-RPC response) or a plain array of tools |
 | `--header "K: V"` / `--env K=V` | Repeatable, for HTTP and stdio servers |
 | `-V, --verbose` | Show info-level notes too |
 
