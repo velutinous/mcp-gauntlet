@@ -96,6 +96,32 @@ describe("cli against real servers", () => {
     expect(run(["inspect", "--", "node", fixture, "good"]).out).toMatch(/search_issues\s+~\s*\d+ tok/);
   });
 
+  it("checks a plain tools/list result or a bare array of tools with --surface", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gauntlet-"));
+    const { tools } = JSON.parse(run(["inspect", "--json", "--", "node", fixture, "bad"]).out);
+    writeFileSync(join(dir, "listed.json"), JSON.stringify({ tools }));
+    writeFileSync(join(dir, "bare.json"), JSON.stringify(tools));
+    for (const f of ["listed.json", "bare.json"]) {
+      const r = run(["--format", "json", "--surface", join(dir, f)], dir);
+      expect(r.code).toBe(1);
+      const report = JSON.parse(r.out);
+      expect(report.surface.server).toEqual({ name: f.replace(".json", ""), version: "unknown" });
+      expect(report.findings.map((x: { rule: string }) => x.rule)).toContain("name/api-charset");
+    }
+  });
+
+  it("rejects a --surface file of the wrong shape with exit code 2", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gauntlet-"));
+    writeFileSync(join(dir, "wrong.json"), JSON.stringify({ hello: "world" }));
+    writeFileSync(join(dir, "broken.json"), "{ not json");
+    const wrong = run(["--surface", join(dir, "wrong.json")], dir);
+    expect(wrong.code).toBe(2);
+    expect(wrong.err).toContain('expected an inspect --json dump, a tools/list result {"tools": [...]} or an array of tools');
+    const broken = run(["--surface", join(dir, "broken.json")], dir);
+    expect(broken.code).toBe(2);
+    expect(broken.err).toContain("cannot read --surface");
+  });
+
   it("explains connection failures and bad usage with exit code 2", () => {
     const r = run(["--", "node", "-e", "console.error('missing API_KEY'); process.exit(1)"]);
     expect(r.code).toBe(2);
