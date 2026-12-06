@@ -135,3 +135,11 @@ describe("cli against real servers", () => {
     expect(run(["--version"]).out.trim()).toBe(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version);
   });
 });
+
+describe("README demo", () => {
+  it("assets/demo.svg matches a fresh run against the demo server", () => {
+    const r = spawnSync(process.execPath, [join(root, "scripts/demo-svg.mjs"), "--check"], { cwd: root, encoding: "utf8" });
+    expect(r.stderr).toBe("");
+    expect(r.status).toBe(0);
+  });
+});

@@ -7,7 +7,8 @@
     "build": "tsc -p .",
     "test": "vitest run",
     "prepare": "tsc -p .",
-    "lint": "tsc --noEmit -p ."
+    "lint": "tsc --noEmit -p .",
+    "demo:svg": "node scripts/demo-svg.mjs"
   },
   "keywords": [
     "mcp",
