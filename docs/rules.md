@@ -1,0 +1,106 @@
+# Rules
+
+Each rule has an id, a severity and the clients it affects. Turn off any rule with `--disable <id>` or `"disable": [...]` in `mcp-gauntlet.json`.
+
+Severities:
+
+- **error**: a client will reject the tool or the whole tool list, or the server breaks the MCP spec.
+- **warning**: it works, but badly. The model may misuse the tool, a name gets truncated, or constraints are silently dropped.
+- **info**: advice, or something that only matters for an opt-in feature. Hidden unless you pass `--verbose`.
+
+A finding marked `mcp` affects every client, so it counts against all of them in the summary.
+
+## Protocol
+
+### `protocol/tools-list` (error)
+mcp-gauntlet first lists tools with the official `@modelcontextprotocol/sdk` client, exactly as clients built on it do. If that client throws (most often because one tool's `inputSchema` has no `"type": "object"`), every client built on it shows **no tools at all**. mcp-gauntlet then re-reads the list leniently, so the other rules can still say which tool caused it.
+
+## Names
+
+### `name/spec` (error, all)
+MCP tool names should be 1-128 characters of `A-Z a-z 0-9 _ - .`. Source: MCP specification, *Tools > Tool names*.
+
+### `name/unique` (error / warning)
+Duplicate names are an error. Names that differ only by case (`echo` and `Echo`) are a warning, because some clients and most models treat them as the same tool.
+
+### `name/api-charset` (error: Claude, OpenAI)
+The Anthropic Messages API and the OpenAI function-calling API take names matching `^[a-zA-Z0-9_-]{1,64}$`. A dot or a 65th character gets the request rejected. Some clients rewrite names first, which then breaks any instructions or prompts that mention the original name.
+
+### `name/gemini` (error: Gemini)
+Gemini function names must start with a letter or underscore, contain only `a-z A-Z 0-9 _ . : -`, and be at most 64 characters.
+
+### `name/claude-code-prefix` (error: Claude Code)
+Claude Code exposes MCP tools to the model as `mcp__<server>__<tool>`, where `<server>` is the name the user gave the server in their config. The full string must fit in 64 characters, or the API call fails with `tools.N.custom.name: String should have at most 64 characters`. Set `--name` to the alias you tell users to use. The fix tells you the longest tool name that fits.
+
+### `name/cursor-length` (warning: Cursor)
+Cursor limits the server name plus the tool name to 60 characters combined. Above that, it warns, and the model sees a truncated name with a hash suffix. Source: Cursor staff on forum.cursor.com ("MCP tool names too long" threads, 2026).
+
+## Schemas
+
+### `schema/root-object` (error, all)
+`inputSchema` must be a JSON Schema object with `"type": "object"`. This is required by the MCP spec and enforced by the SDK's client-side parser.
+
+### `schema/valid` (error, all)
+The schema must compile. mcp-gauntlet uses JSON Schema 2020-12, the default dialect in current MCP, unless `$schema` names draft-07, draft-06 or draft-04.
+
+### `schema/required-known` (warning, all)
+A name in `required` that is not in `properties` can never be supplied correctly. This is usually a renamed field. `required` inside `anyOf`/`oneOf` branches, which refers to the parent's properties, is not flagged.
+
+### `schema/typed-properties` (warning)
+A property with no `type` (and no `enum`, `const`, `$ref` or combinator) leaves the model guessing. Gemini often answers with `MALFORMED_FUNCTION_CALL`.
+
+### `schema/array-items` (error: OpenAI, Gemini)
+`{"type": "array"}` without `items`. OpenAI rejects the whole request with `array schema missing items`.
+
+### `schema/openai-root` (error: OpenAI)
+OpenAI requires function parameters to be an object schema, with no `anyOf`, `oneOf`, `allOf`, `enum` or `not` at the top level.
+
+### `schema/openai-strict` (info: OpenAI)
+Strict mode (`strict: true`) needs `additionalProperties: false` on every object and every property listed in `required`. Optional fields become `"type": ["T", "null"]`. This only matters when the client turns strict mode on, so it is a note.
+
+### `schema/gemini-enum` (error: Gemini)
+Gemini accepts `enum` only on strings (`enum: only allowed for STRING type`), and rejects empty values (`enum[0]: cannot be empty`). Source: error reports on discuss.ai.google.dev.
+
+### `schema/gemini-subset` (warning: Gemini)
+Many Gemini integrations convert tool schemas to the OpenAPI subset that Gemini function declarations use. That subset has no `$ref`, `oneOf`, `allOf`, `not`, `if/then/else`, `patternProperties`, `const` or type arrays (`["string", "null"]`), and requires objects to have `properties`. Newer Gemini APIs accept more JSON Schema, but many clients still convert, so expect either 400 errors or constraints being silently dropped.
+
+### `schema/output-object` (error, all)
+`outputSchema` must have `"type": "object"`, because `structuredContent` is always an object.
+
+## Docs and cost
+
+### `docs/tool-description` (warning)
+Models choose tools by description. Missing or very short descriptions (under 12 characters) lead to the tool being ignored or misused.
+
+### `docs/description-length` (warning)
+Descriptions longer than the budget (default 1024 characters, set with `budget.descriptionChars`) cost context on every turn, and some clients truncate them.
+
+### `docs/param-description` (info)
+Parameters without a `description` or `title`.
+
+### `docs/annotations` (info)
+`readOnlyHint` and `destructiveHint` let clients auto-approve safe reads and confirm before deletes.
+
+### `budget/tokens` (warning)
+An estimate of what your tool list costs on every request (about 3.5 characters per token of JSON), compared with `budget.totalTokens` (default 8000). The finding names the heaviest tools.
+
+## Smoke calls
+
+### `smoke/call` (error)
+A configured call failed at the protocol level, returned the wrong `isError`, missed its `contains` or `maxMs` expectation, or returned `structuredContent` that does not match `outputSchema`.
+
+### `smoke/args` (warning)
+The example args in your config do not validate against the tool's own `inputSchema`.
+
+## Lockfile changes
+
+Not rules, but reported alongside them:
+
+| Change | Kind |
+|-|-|
+| Tool, prompt or resource removed | breaking |
+| Parameter removed, type narrowed, newly required, or restricted to an enum | breaking |
+| Enum values removed | breaking |
+| Tool no longer `readOnlyHint` | breaking |
+| Tool or optional parameter added, enum values added, type widened | compatible |
+| Description changed | compatible |

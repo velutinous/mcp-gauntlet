@@ -1,0 +1,24 @@
+name: Client rule is wrong or missing
+description: A client rejects something mcp-gauntlet allows, or accepts something it flags.
+labels: [client-rule]
+body:
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client
+      options: [Claude, Claude Code, Cursor, OpenAI, Gemini, Other]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Client version or date seen }
+  - type: textarea
+    id: error
+    attributes:
+      label: Exact error or behaviour
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: schema
+    attributes:
+      label: The tool definition (or inspect --json output)
+      render: json

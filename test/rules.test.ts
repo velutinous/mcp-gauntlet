@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { check, ok, rulesHit } from "./helpers.js";
+import { suggest } from "../src/rules/names.js";
+
+describe("a clean tool", () => {
+  it("produces no findings at all", () => {
+    expect(check([ok("search")])).toEqual([]);
+  });
+});
+
+describe("names", () => {
+  it("rejects names outside the MCP charset", () => {
+    expect(rulesHit(check([ok("read file")]))).toContain("name/spec");
+  });
+  it("flags dots for OpenAI/Claude but not for Gemini or the spec", () => {
+    const f = check([ok("files.read")]);
+    expect(f.find((x) => x.rule === "name/api-charset")?.clients).toEqual(["claude", "openai"]);
+    expect(rulesHit(f)).not.toContain("name/spec");
+    expect(rulesHit(f)).not.toContain("name/gemini");
+  });
+  it("Gemini names must start with a letter or underscore", () => {
+    expect(rulesHit(check([ok("1password_lookup")]))).toContain("name/gemini");
+  });
+  it("computes Claude Code's mcp__alias__tool limit from the alias", () => {
+    const name = "x".repeat(50);
+    expect(rulesHit(check([ok(name)], { alias: "gh" }))).not.toContain("name/claude-code-prefix"); // 5+2+2+50 = 59
+    const f = check([ok(name)], { alias: "my-company-github" }); // 5+17+2+50 = 74
+    expect(f.find((x) => x.rule === "name/claude-code-prefix")?.message).toContain("74 chars");
+  });
+  it("Cursor: alias + tool over 60 is a warning, exactly 60 passes", () => {
+    expect(rulesHit(check([ok("y".repeat(55))], { alias: "abcde" }))).not.toContain("name/cursor-length");
+    const f = check([ok("y".repeat(56))], { alias: "abcde" });
+    expect(f.find((x) => x.rule === "name/cursor-length")?.severity).toBe("warning");
+  });
+  it("detects duplicates and case-only collisions", () => {
+    const f = check([ok("echo"), ok("Echo"), ok("echo")]);
+    const u = f.filter((x) => x.rule === "name/unique").map((x) => x.severity).sort();
+    expect(u).toEqual(["error", "warning"]);
+  });
+  it("only reports for selected clients", () => {
+    expect(rulesHit(check([ok("files.read")], { clients: ["gemini"] }))).toEqual([]);
+  });
+  it("suggests safe replacement names", () => {
+    expect(suggest("files.read", 64)).toBe("files_read");
+    expect(suggest("123 go!", 64)).toBe("go_");
+    expect(suggest("a".repeat(80), 64)).toHaveLength(64);
+  });
+});
+
+describe("schemas", () => {
+  it("requires an object root", () => {
+    expect(rulesHit(check([ok("t", { inputSchema: { type: "string" } })]))).toContain("schema/root-object");
+  });
+  it("reports invalid JSON Schema", () => {
+    expect(rulesHit(check([ok("t", { inputSchema: { type: "object", properties: { a: { type: "strin" } } } })]))).toContain("schema/valid");
+  });
+  it("honours draft-07 $schema", () => {
+    const s = { $schema: "http://json-schema.org/draft-07/schema#", type: "object", properties: { q: { type: "string", description: "x" } }, required: ["q"], additionalProperties: false };
+    expect(check([ok("t", { inputSchema: s })])).toEqual([]);
+  });
+  it("catches arrays without items for OpenAI and Gemini", () => {
+    const f = check([ok("t", { inputSchema: { type: "object", properties: { a: { type: "array", description: "x" } }, required: ["a"], additionalProperties: false } })]);
+    expect(f.find((x) => x.rule === "schema/array-items")).toMatchObject({ severity: "error", clients: ["openai", "gemini"], target: "tool:t#/properties/a" });
+  });
+  it("catches top-level combinators for OpenAI", () => {
+    expect(rulesHit(check([ok("t", { inputSchema: { type: "object", anyOf: [{ required: ["a"] }] } })]))).toContain("schema/openai-root");
+  });
+  it("catches required names that do not exist", () => {
+    const f = check([ok("t", { inputSchema: { type: "object", properties: { a: { type: "string" } }, required: ["a", "b"] } })]);
+    expect(f.find((x) => x.rule === "schema/required-known")?.message).toContain('"b"');
+  });
+  it("does not treat anyOf branches' required as unknown", () => {
+    const s = { type: "object", properties: { a: { type: "string", description: "x" }, b: { type: "string", description: "x" } }, anyOf: [{ required: ["a"] }, { required: ["b"] }], additionalProperties: false };
+    expect(rulesHit(check([ok("t", { inputSchema: s })], { clients: ["claude"] }))).not.toContain("schema/required-known");
+  });
+  it("Gemini: enum on non-strings and empty enum values", () => {
+    const f = check([ok("t", { inputSchema: { type: "object", properties: { n: { type: "integer", enum: [1, 2], description: "x" }, s: { type: "string", enum: ["", "a"], description: "x" } }, required: ["n", "s"], additionalProperties: false } })]);
+    expect(f.filter((x) => x.rule === "schema/gemini-enum")).toHaveLength(2);
+  });
+  it("Gemini: $ref, oneOf, type arrays and free-form objects", () => {
+    const s = { type: "object", $defs: { X: { type: "string" } }, properties: { a: { $ref: "#/$defs/X" }, b: { type: ["string", "null"] }, c: { type: "object" } } };
+    const f = check([ok("t", { inputSchema: s })], { clients: ["gemini"] }).filter((x) => x.rule === "schema/gemini-subset");
+    expect(f).toHaveLength(2);
+    expect(f[0].message + f[1].message).toMatch(/\$ref.*type arrays|type arrays.*\$ref|no properties/s);
+  });
+  it("OpenAI strict readiness is an info note listing the problem", () => {
+    const f = check([ok("t", { inputSchema: { type: "object", properties: { q: { type: "string", description: "x" } } } })]);
+    const n = f.find((x) => x.rule === "schema/openai-strict");
+    expect(n?.severity).toBe("info");
+    expect(n?.message).toContain("additionalProperties");
+    expect(n?.message).toContain('optional "q"');
+  });
+  it("outputSchema must be an object", () => {
+    expect(rulesHit(check([ok("t", { outputSchema: { type: "array", items: {} } })]))).toContain("schema/output-object");
+  });
+  it("flags untyped properties", () => {
+    expect(rulesHit(check([ok("t", { inputSchema: { type: "object", properties: { a: { description: "anything" } } } })]))).toContain("schema/typed-properties");
+  });
+});
+
+describe("docs and budget", () => {
+  it("wants real tool descriptions", () => {
+    expect(check([ok("t", { description: "" })]).find((x) => x.rule === "docs/tool-description")?.message).toMatch(/No description/);
+    expect(check([ok("t", { description: "Reads" })]).find((x) => x.rule === "docs/tool-description")?.message).toMatch(/too short/);
+  });
+  it("enforces the description budget", () => {
+    expect(rulesHit(check([ok("t", { description: "word ".repeat(300) })], { descriptionChars: 1000 }))).toContain("docs/description-length");
+  });
+  it("notes missing annotations and parameter descriptions", () => {
+    const f = check([ok("t", { annotations: undefined, inputSchema: { type: "object", properties: { q: { type: "string" } }, required: ["q"], additionalProperties: false } })]);
+    expect(rulesHit(f)).toEqual(["docs/annotations", "docs/param-description"]);
+  });
+  it("warns when the tool list blows the token budget and names the heaviest tools", () => {
+    const tools = Array.from({ length: 30 }, (_, i) => ok(`tool_${i}`, { description: "Explains itself at great length. ".repeat(20) }));
+    const f = check(tools, { totalTokens: 2000 }).find((x) => x.rule === "budget/tokens");
+    expect(f?.message).toMatch(/~\d+ tokens.*Heaviest: tool_/);
+  });
+});

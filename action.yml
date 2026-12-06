@@ -1,0 +1,69 @@
+name: mcp-gauntlet
+description: Test an MCP server against Claude, Claude Code, Cursor, OpenAI and Gemini rules, catch breaking changes, and run smoke calls.
+author: mcp-gauntlet contributors
+branding:
+  icon: shield
+  color: purple
+inputs:
+  command:
+    description: Command that starts your stdio server, e.g. "node dist/index.js". Leave empty to use url or mcp-gauntlet.json.
+    required: false
+  url:
+    description: URL of a Streamable HTTP server (start it in an earlier step).
+    required: false
+  name:
+    description: Name users register the server under (drives Claude Code / Cursor name-length limits).
+    required: false
+  clients:
+    description: Comma list of clients to check (mcp, claude, claude-code, cursor, openai, gemini). Default all.
+    required: false
+  fail-on:
+    description: error, warning or info.
+    required: false
+    default: error
+  allow-breaking:
+    description: Set to "true" to report, not fail, breaking changes against the lockfile.
+    required: false
+    default: "false"
+  args:
+    description: Extra CLI arguments.
+    required: false
+  working-directory:
+    description: Directory containing mcp-gauntlet.json and the lockfile.
+    required: false
+    default: .
+runs:
+  using: composite
+  steps:
+    - name: Build mcp-gauntlet
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund --loglevel=error && npx tsc -p .
+    - name: Run mcp-gauntlet
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        G_COMMAND: ${{ inputs.command }}
+        G_URL: ${{ inputs.url }}
+        G_NAME: ${{ inputs.name }}
+        G_CLIENTS: ${{ inputs.clients }}
+        G_FAIL_ON: ${{ inputs.fail-on }}
+        G_ALLOW_BREAKING: ${{ inputs.allow-breaking }}
+        G_ARGS: ${{ inputs.args }}
+        G_CLI: ${{ github.action_path }}/dist/cli.js
+      run: |
+        set -euo pipefail
+        opts=(--fail-on "$G_FAIL_ON")
+        [ -n "$G_NAME" ] && opts+=(--name "$G_NAME")
+        [ -n "$G_CLIENTS" ] && opts+=(--clients "$G_CLIENTS")
+        [ "$G_ALLOW_BREAKING" = "true" ] && opts+=(--allow-breaking)
+        [ -n "$G_URL" ] && opts+=(--url "$G_URL")
+        # shellcheck disable=SC2206
+        extra=($G_ARGS)
+        if [ -n "$G_COMMAND" ]; then
+          # shellcheck disable=SC2206
+          cmd=($G_COMMAND)
+          node "$G_CLI" "${opts[@]}" "${extra[@]}" -- "${cmd[@]}"
+        else
+          node "$G_CLI" "${opts[@]}" "${extra[@]}"
+        fi

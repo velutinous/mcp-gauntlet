@@ -1,0 +1,12 @@
+{
+  "server": { "command": "node", "args": ["dist/index.js"], "env": { "API_BASE": "http://localhost:9999" } },
+  "name": "issues",
+  "clients": ["claude", "claude-code", "cursor", "openai", "gemini"],
+  "failOn": "error",
+  "disable": ["docs/annotations"],
+  "budget": { "totalTokens": 6000, "descriptionChars": 800 },
+  "calls": [
+    { "tool": "search_issues", "args": { "query": "crash" }, "expect": { "contains": "/\\d+ match/", "maxMs": 2000 } },
+    { "tool": "search_issues", "args": { "query": "" }, "expect": { "error": true } }
+  ]
+}

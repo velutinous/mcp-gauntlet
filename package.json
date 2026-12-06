@@ -1,0 +1,65 @@
+{
+  "name": "mcp-gauntlet",
+  "version": "0.1.0",
+  "description": "Put your MCP server through every client's rules before your users do: cross-client schema compatibility, breaking-change lockfiles and smoke tests, in one command.",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "vitest run",
+    "prepare": "tsc -p .",
+    "lint": "tsc --noEmit -p ."
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "testing",
+    "lint",
+    "ci",
+    "claude",
+    "cursor",
+    "openai",
+    "gemini",
+    "json-schema",
+    "github-action"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "mcp-gauntlet": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/velutinous/mcp-gauntlet.git"
+  },
+  "homepage": "https://github.com/velutinous/mcp-gauntlet#readme",
+  "bugs": {
+    "url": "https://github.com/velutinous/mcp-gauntlet/issues"
+  }
+}

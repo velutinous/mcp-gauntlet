@@ -1,0 +1,11 @@
+name: Bug
+description: mcp-gauntlet crashed, hung or reported something wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Command you ran and output. }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: mcp-gauntlet version and Node version }
