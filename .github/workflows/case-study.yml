@@ -1,0 +1,60 @@
+name: Case study
+# Runs mcp-gauntlet against the pinned third-party servers in case-study/servers.json.
+# Manual only: Actions > Case study > Run workflow. Results are uploaded as the
+# "case-study-results" artifact; commit them under case-study/results/ by hand.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  servers:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: echo "matrix=$(jq -c . case-study/servers.json)" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        server: ${{ fromJSON(needs.servers.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Check ${{ matrix.server.id }}
+        env:
+          ID: ${{ matrix.server.id }}
+          SERVER: ${{ toJSON(matrix.server) }}
+          COMMAND: ${{ matrix.server.command }}
+        run: bash case-study/run-one.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: case-study-${{ matrix.server.id }}
+          path: case-study/out/
+          if-no-files-found: error
+
+  collect:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: case-study-*
+          path: results
+          merge-multiple: true
+      - uses: actions/upload-artifact@v6
+        with:
+          name: case-study-results
+          path: results/

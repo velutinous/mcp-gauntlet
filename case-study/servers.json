@@ -1,0 +1,12 @@
+[
+  { "id": "everything", "registry": "npm", "package": "@modelcontextprotocol/server-everything", "version": "2.4.1", "command": "npx -y @modelcontextprotocol/server-everything@2.4.1" },
+  { "id": "filesystem", "registry": "npm", "package": "@modelcontextprotocol/server-filesystem", "version": "2.4.2", "command": "npx -y @modelcontextprotocol/server-filesystem@2.4.2 /tmp/case-study-fs" },
+  { "id": "memory", "registry": "npm", "package": "@modelcontextprotocol/server-memory", "version": "2.2.3", "command": "npx -y @modelcontextprotocol/server-memory@2.2.3" },
+  { "id": "sequential-thinking", "registry": "npm", "package": "@modelcontextprotocol/server-sequential-thinking", "version": "2.2.1", "command": "npx -y @modelcontextprotocol/server-sequential-thinking@2.2.1" },
+  { "id": "fetch", "registry": "pypi", "package": "mcp-server-fetch", "version": "2026.12.5", "command": "pipx run --spec mcp-server-fetch==2026.12.5 mcp-server-fetch" },
+  { "id": "git", "registry": "pypi", "package": "mcp-server-git", "version": "2026.12.5", "command": "pipx run --spec mcp-server-git==2026.12.5 mcp-server-git" },
+  { "id": "time", "registry": "pypi", "package": "mcp-server-time", "version": "2026.12.5", "command": "pipx run --spec mcp-server-time==2026.12.5 mcp-server-time" },
+  { "id": "playwright", "registry": "npm", "package": "@playwright/mcp", "version": "0.0.86", "command": "npx -y @playwright/mcp@0.0.86" },
+  { "id": "context7", "registry": "npm", "package": "@upstash/context7-mcp", "version": "4.9.5", "command": "npx -y @upstash/context7-mcp@4.9.5" },
+  { "id": "chrome-devtools", "registry": "npm", "package": "chrome-devtools-mcp", "version": "1.15.0", "command": "npx -y chrome-devtools-mcp@1.15.0" }
+]
