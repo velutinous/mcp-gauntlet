@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-06)
 
 - New rule `budget/tool-count`: an error for OpenAI when a server lists more than 128 tools (the API rejects the request), and a warning above `budget.tools` (default 40), because clients share one per-request tool cap across every enabled server.
 
