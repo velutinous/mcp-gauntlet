@@ -31,13 +31,13 @@ You only learn this from bug reports, one client at a time. mcp-gauntlet checks 
 
 ```bash
 # stdio server
-npx github:velutinous/mcp-gauntlet -- node dist/index.js
+npx mcp-gauntlet -- node dist/index.js
 
 # Python server
-npx github:velutinous/mcp-gauntlet -- uv run my-server
+npx mcp-gauntlet -- uv run my-server
 
 # remote server (Streamable HTTP; add --sse for legacy SSE)
-npx github:velutinous/mcp-gauntlet --url https://example.com/mcp --header "Authorization: Bearer $TOKEN"
+npx mcp-gauntlet --url https://example.com/mcp --header "Authorization: Bearer $TOKEN"
 ```
 
 It exits `0` when no client is broken, `1` when something will fail, and `2` when it cannot connect. The connect error includes the server's stderr, so a missing API key is easy to spot.
@@ -72,7 +72,7 @@ Run `mcp-gauntlet rules` for the full list. [docs/rules.md](docs/rules.md) expla
 Agents, saved prompts and other people's workflows depend on your tool signatures. Snapshot them:
 
 ```bash
-npx github:velutinous/mcp-gauntlet lock -- node dist/index.js   # writes mcp-gauntlet.lock.json, commit it
+npx mcp-gauntlet lock -- node dist/index.js   # writes mcp-gauntlet.lock.json, commit it
 ```
 
 From then on, every check compares against the lockfile:
