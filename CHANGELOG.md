@@ -4,6 +4,10 @@
 
 - `--surface` also accepts a raw `tools/list` result (bare or inside its JSON-RPC response) or a plain array of tools, so you can check a server you cannot run in CI. Files of any other shape get a clear error.
 
+## 0.2.0 (2026-12-06)
+
+- New rule `budget/tool-count`: an error for OpenAI when a server lists more than 128 tools (the API rejects the request), and a warning above `budget.tools` (default 40), because clients share one per-request tool cap across every enabled server.
+
 ## 0.1.0 (2026-12-06)
 
 First release.

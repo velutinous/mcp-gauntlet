@@ -2,6 +2,11 @@ import type { Finding, Rule } from "../types.js";
 import { walkSchema } from "../schema-walk.js";
 import { estimateTokens } from "../tokens.js";
 
+/** Per-request tool caps are shared by every server a user enables, so one server should leave room. */
+export const DEFAULT_TOOL_BUDGET = 40;
+/** OpenAI API: "Invalid 'tools': array too long. Expected an array with maximum length 128". VS Code Copilot caps a chat request at 128 too. */
+export const OPENAI_MAX_TOOLS = 128;
+
 export const docRules: Rule[] = [
   {
     id: "docs/tool-description",
@@ -63,6 +68,22 @@ export const docRules: Rule[] = [
       if (total <= budget.totalTokens) return [];
       const top = sized.slice(0, 3).map((x) => `${x.t.name} ~${x.n}`).join(", ");
       return [{ rule: "budget/tokens", severity: "warning", clients: ["mcp"], target: "server", message: `Tool definitions cost ~${total} tokens on every request (budget ${budget.totalTokens}). Heaviest: ${top}.`, fix: "Merge overlapping tools, trim descriptions, or split into several servers users can enable separately." }];
+    },
+  },
+  {
+    id: "budget/tool-count",
+    summary: "The server leaves room under clients' per-request tool caps (128 in the OpenAI API and VS Code)",
+    check({ surface, budget, clients }) {
+      const n = surface.tools.length;
+      const limit = budget.tools ?? DEFAULT_TOOL_BUDGET;
+      const out: Finding[] = [];
+      if (n > OPENAI_MAX_TOOLS && clients.has("openai")) {
+        out.push({ rule: "budget/tool-count", severity: "error", clients: ["openai"], target: "server", message: `${n} tools: the OpenAI API rejects any request with more than ${OPENAI_MAX_TOOLS} tools ("array too long"), so no request that includes this server can succeed. VS Code Copilot has the same ${OPENAI_MAX_TOOLS}-tool cap per chat request.`, fix: "Split the server into smaller ones by area, or merge tools that differ only by a parameter." });
+      }
+      if (n > limit) {
+        out.push({ rule: "budget/tool-count", severity: "warning", clients: ["mcp"], target: "server", message: `${n} tools (budget ${limit}). Clients cap tools per request across every server the user has enabled (128 in VS Code and the OpenAI API), so a large server crowds out others or gets tools dropped.`, fix: "Group related actions behind one tool with an action parameter, or offer focused servers users can enable separately." });
+      }
+      return out;
     },
   },
 ];

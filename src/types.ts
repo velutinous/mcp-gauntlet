@@ -55,7 +55,8 @@ export interface RuleContext {
   /** Name the server is registered under in client configs; affects prefixed-name limits. */
   serverAlias: string;
   clients: Set<ClientId>;
-  budget: { totalTokens: number; descriptionChars: number };
+  /** tools: warn when one server lists more tools than this (default 40). */
+  budget: { totalTokens: number; descriptionChars: number; tools?: number };
 }
 
 export interface Rule {

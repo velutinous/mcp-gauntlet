@@ -84,6 +84,9 @@ Parameters without a `description` or `title`.
 ### `budget/tokens` (warning)
 An estimate of what your tool list costs on every request (about 3.5 characters per token of JSON), compared with `budget.totalTokens` (default 8000). The finding names the heaviest tools.
 
+### `budget/tool-count` (error: OpenAI; warning)
+Clients cap how many tools one request may carry, and that cap is shared by every server the user has enabled. The OpenAI API rejects more than 128 (`Invalid 'tools': array too long. Expected an array with maximum length 128`, error code `array_above_max_length`), so a server with more than 128 tools is an error for OpenAI. VS Code documents the same cap: "A chat request can have a maximum of 128 tools enabled at a time" ([VS Code docs](https://code.visualstudio.com/docs/copilot/chat/chat-tools)). Separately, a server with more than `budget.tools` tools (default 40) gets a warning, because it leaves little room for the user's other servers. 40 is a judgement, not a client limit: Cursor used to send only the first 40 tools, but it no longer publishes a fixed number. Set `budget.tools` in `mcp-gauntlet.json` to change it.
+
 ## Smoke calls
 
 ### `smoke/call` (error)
