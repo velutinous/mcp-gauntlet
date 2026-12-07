@@ -37,7 +37,7 @@ Actions > **Case study** > Run workflow (the workflow must be on the default bra
 
 ### What we found
 
-**No server fails any client at error level.** These are popular, actively maintained servers, so this is mainly evidence that mcp-gauntlet does not raise false alarms on good servers. It does not show that the servers work in every client: the client rules come from documentation and reported errors, and have not yet been checked against the live APIs (TASKS T9).
+**No server fails any client at error level.** These are popular, actively maintained servers, so this is mainly evidence that mcp-gauntlet does not raise false alarms on good servers. It does not show that the servers work in every client: the client rules come from documentation and reported errors, and have not yet been checked against the live APIs (backlog item 1 in [PROGRESS.md](../PROGRESS.md)).
 
 The five warnings, and what we think of each:
 

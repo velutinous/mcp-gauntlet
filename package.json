@@ -1,6 +1,6 @@
 {
   "name": "mcp-gauntlet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Put your MCP server through every client's rules before your users do: cross-client schema compatibility, breaking-change lockfiles and smoke tests, in one command.",
   "main": "./dist/index.js",
   "scripts": {

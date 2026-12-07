@@ -50,6 +50,9 @@ jobs:
           gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
       - name: Stage the release on npm (a maintainer approves it under Staged Packages)
         if: steps.version.outputs.on_npm == 'false'
+        # Needs a trusted publisher for this workflow on npmjs.com. Until one exists this step
+        # fails without blocking the GitHub release, and a maintainer publishes by hand.
+        continue-on-error: true
         run: |
           npm install -g npm@latest
           npm stage publish --access public
