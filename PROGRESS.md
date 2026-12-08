@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Current objective
 
@@ -42,7 +42,7 @@ Make mcp-gauntlet the standard pre-release check for MCP servers: one command, i
 
 ## Remaining blockers
 
-- **npm lags GitHub releases.** `npx mcp-gauntlet` installs 0.2.0 until a maintainer runs `npm publish` for 0.3.0 (needs Luca's npm 2FA) or sets up a trusted publisher.
+- **npm lags GitHub releases.** `npx mcp-gauntlet` installs 0.2.0 until a maintainer runs `npm publish` for 0.3.0 (needs Luca's npm 2FA) or sets up a trusted publisher. Checked 2026-12-08: the 0.3.0 release run's npm step failed with E401 (no trusted publisher), so nothing is staged; the run only looked green because of `continue-on-error`.
 
 ## Backlog (bounded)
 

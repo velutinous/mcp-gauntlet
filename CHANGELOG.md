@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Release workflow: when staging on npm fails, the run now shows a warning annotation and a job-summary note saying npm is behind the GitHub release. Before, `continue-on-error` made the run look fully green: the 0.3.0 run did, although npm rejected it with E401 and 0.3.0 never reached npm.
+
 ## 0.3.0 (2026-12-07)
 
 - New: a [case study](case-study/README.md) of 10 popular open-source MCP servers, with the raw results committed and each warning assessed.
