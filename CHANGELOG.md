@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New weekly workflow that re-reads the pages the rules cite (listed with their key passages in `docs/sources.json`) and opens or updates one issue when a passage disappears, so out-of-date rules get noticed. It also runs on pull requests that change the list. Repository tooling only; the CLI and Action are unchanged.
+
 ## 0.3.0 (2026-12-07)
 
 - New: a [case study](case-study/README.md) of 10 popular open-source MCP servers, with the raw results committed and each warning assessed.

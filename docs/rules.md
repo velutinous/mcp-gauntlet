@@ -12,6 +12,8 @@ A finding marked `mcp` affects every client, so it counts against all of them in
 
 The `vscode` client (VS Code with GitHub Copilot) only has rules that VS Code documents itself. So far that is the 128-tool cap in `budget/tool-count`. VS Code's docs (read 2026-12-06) state no limits on tool name length, schema features or description length, so mcp-gauntlet does not guess any. VS Code sends tools to the model the user picks, so also select the clients for the model providers your users are likely to choose.
 
+Rules that rest on a web page are listed in [`sources.json`](sources.json) with the exact passages they rely on. A weekly workflow (`.github/workflows/sources.yml`) re-reads each page and opens one "Rule sources changed" issue when a passage is gone or the page cannot be fetched, so a client's changed limit does not go unnoticed. So far only the VS Code page is listed; the other sources above are named but not yet pinned to a URL and passage.
+
 ## Protocol
 
 ### `protocol/tools-list` (error)

@@ -33,10 +33,12 @@ Make mcp-gauntlet the standard pre-release check for MCP servers: one command, i
 - **Lockfile stores description hashes,** not text, so it stays small and diffs cleanly.
 - **Releases come from a workflow** that tags and releases when `package.json`'s version has no tag. Bump the version and CHANGELOG, merge, and the release happens.
 - **npm trusted publishing was dropped** (Luca, 2026-12-06). The workflow still tries `npm stage publish`, marked `continue-on-error`, so adding a trusted publisher on npmjs.com later turns it on with no code change.
+- **Rule sources are checked by passage, not by page hash** (2026-12-08). Docs pages change markup, navigation and dates constantly, so a whole-page hash would open an issue nearly every week. `docs/sources.json` pins the exact sentences each rule relies on; the weekly job reports only when one of those disappears.
 - **Case study servers run only on GitHub-hosted runners,** never on a maintainer's machine.
 
 ## Test results
 
+- 2026-12-08: `npm run lint` clean; `npm test` 65 of 65 passing (Node 22, Linux), including 8 offline tests of the source check.
 - 2026-12-07: `npm run lint` clean; `npm test` 57 of 57 passing (Node 22, Linux). CI runs Node 20, 22 and 24 on Linux, macOS and Windows plus a dogfood job.
 - 2026-12-06: case study, 10 of 10 servers checked, no error-level findings, 5 warnings assessed.
 

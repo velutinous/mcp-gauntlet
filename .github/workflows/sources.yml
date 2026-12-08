@@ -1,0 +1,52 @@
+name: Rule sources
+# Weekly: re-read every page the rules cite and open (or update) one issue when a passage is gone.
+# On pull requests that touch the check, run it and fail instead of filing an issue.
+on:
+  pull_request:
+    paths:
+      - docs/sources.json
+      - scripts/check-sources.mjs
+      - scripts/sources-lib.mjs
+      - .github/workflows/sources.yml
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: rule-sources
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check cited sources
+        id: check
+        run: |
+          set +e
+          node scripts/check-sources.mjs docs/sources.json --report "$RUNNER_TEMP/sources.md"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = 2 ]; then exit 2; fi
+          if [ "$code" != 0 ] && [ "$GITHUB_EVENT_NAME" = pull_request ]; then cat "$RUNNER_TEMP/sources.md" >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          exit 0
+      - name: Open or update the tracking issue
+        if: steps.check.outputs.code == '1' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Rule sources changed
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/sources.md"
+            echo "Updated issue #$number" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$RUNNER_TEMP/sources.md"
+            echo "Opened a new issue" >> "$GITHUB_STEP_SUMMARY"
+          fi
