@@ -4,10 +4,10 @@
     {
       "id": "vscode-tool-cap",
       "rules": ["budget/tool-count"],
-      "url": "https://code.visualstudio.com/docs/copilot/chat/chat-tools",
-      "checked": "2026-12-06",
+      "url": "https://code.visualstudio.com/docs/agents/run/tools",
+      "checked": "2026-12-08",
       "quotes": [
-        "A chat request can have a maximum of 128 tools enabled at a time",
+        "Cannot have more than 128 tools per request",
         "github.copilot.chat.virtualTools.threshold"
       ]
     }

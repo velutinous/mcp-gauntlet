@@ -6,7 +6,7 @@ import { estimateTokens } from "../tokens.js";
 export const DEFAULT_TOOL_BUDGET = 40;
 /** OpenAI API: "Invalid 'tools': array too long. Expected an array with maximum length 128". */
 export const OPENAI_MAX_TOOLS = 128;
-/** "A chat request can have a maximum of 128 tools enabled at a time." code.visualstudio.com/docs/copilot/chat/chat-tools, FAQ. */
+/** VS Code shows "Cannot have more than 128 tools per request." code.visualstudio.com/docs/agents/run/tools, troubleshooting (pinned in docs/sources.json). */
 export const VSCODE_MAX_TOOLS = 128;
 
 export const docRules: Rule[] = [

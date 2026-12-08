@@ -3,6 +3,7 @@
 ## Unreleased
 
 - New weekly workflow that re-reads the pages the rules cite (listed with their key passages in `docs/sources.json`) and opens or updates one issue when a passage disappears, so out-of-date rules get noticed. It also runs on pull requests that change the list. Repository tooling only; the CLI and Action are unchanged.
+- docs/rules.md: VS Code moved its tools page to `/docs/agents/run/tools` and dropped the "maximum of 128 tools" FAQ sentence; `budget/tool-count` now cites the new page and the error text it still documents. Found by the new check on its first run.
 
 ## 0.3.0 (2026-12-07)
 

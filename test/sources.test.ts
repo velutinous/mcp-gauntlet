@@ -8,7 +8,7 @@ const source = {
   id: "vscode-tool-cap",
   rules: ["budget/tool-count"],
   url: "https://code.visualstudio.com/docs/copilot/chat/chat-tools",
-  quotes: ["A chat request can have a maximum of 128 tools enabled at a time", "github.copilot.chat.virtualTools.threshold"],
+  quotes: ["Cannot have more than 128 tools per request", "github.copilot.chat.virtualTools.threshold"],
 };
 
 describe("rule source check", () => {
@@ -28,7 +28,7 @@ describe("rule source check", () => {
   });
 
   it("reports a passage that is gone", () => {
-    const changed = page.replace("maximum of <strong>128</strong>", "maximum of <strong>256</strong>");
+    const changed = page.replaceAll(/128(<\/strong>)? tools per request/g, "256$1 tools per request");
     const r = checkSource(source, { ok: true, body: changed });
     expect(r.status).toBe("changed");
     expect(r.missing).toEqual([source.quotes[0]]);
