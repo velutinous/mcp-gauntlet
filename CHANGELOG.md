@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `schema/gemini-subset` now names the actual type array and its location (for example `["boolean","string"] at /properties/nextThoughtNeeded (+2 more)`) instead of always quoting `["string","null"]`, and its fix only suggests what applies: `"nullable": true` for `["T","null"]` pairs, a single type or `anyOf` for other unions, and nothing about `$ref` when there is none. Found while reviewing the case study.
+
 ## 0.3.0 (2026-12-07)
 
 - New: a [case study](case-study/README.md) of 10 popular open-source MCP servers, with the raw results committed and each warning assessed.
