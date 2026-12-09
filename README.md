@@ -22,7 +22,7 @@ An MCP server that works in one client can still fail in another:
 - `issues.search` works in Cursor and Gemini. **OpenAI and Anthropic reject the dot.**
 - `"type": "array"` with no `items` is valid JSON Schema. **OpenAI rejects the whole request.**
 - `"enum": [1, 2, 3]` is fine everywhere except **Gemini: `enum: only allowed for STRING type`**.
-- A 49-character tool name is fine until it is installed as `acme-tracker`. Then **Claude Code builds `mcp__acme-tracker__…` and goes over its 64-character limit**, and Cursor's 60-character limit too.
+- A 49-character tool name is fine until it is installed as `acme-tracker`. Then **Cursor's 60-character limit on server name plus tool name** kicks in, and the model sees a truncated, hashed name. A 65-character name works with Claude but **OpenAI rejects it**.
 - One tool whose `inputSchema` lacks `"type": "object"` makes the **official TypeScript SDK client reject the entire tool list**. That client sees zero tools, not one broken tool.
 
 You only learn this from bug reports, one client at a time. mcp-gauntlet checks all of them in a single run, in CI, on every pull request.
@@ -50,9 +50,9 @@ It exits `0` when no client is broken, `1` when something will fail, and `2` whe
 |-|-|-|
 | **Protocol** | The official SDK client accepts your `tools/list` response at all | all |
 | **Names** | MCP spec charset and length; uniqueness and case-only collisions | all |
-| | `^[A-Za-z0-9_-]{1,64}$`: no dots, max 64 | Claude, OpenAI |
+| | `^[A-Za-z0-9_-]{1,128}$` / `{1,64}`: no dots, max 128 / 64 | Claude / OpenAI |
 | | Starts with a letter or `_`, max 64 | Gemini |
-| | `mcp__<alias>__<tool>` ≤ 64 | Claude Code |
+| | `mcp__<alias>__<tool>` ≤ 128 | Claude Code |
 | | `<alias>` + `<tool>` ≤ 60 | Cursor |
 | **Schemas** | Root is `type: object`; schemas compile (2020-12, or draft-07 when declared) | all |
 | | `required` lists only properties that exist; every property has a type | all |

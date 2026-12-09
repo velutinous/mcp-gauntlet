@@ -3,12 +3,88 @@
   "sources": [
     {
       "id": "vscode-tool-cap",
-      "rules": ["budget/tool-count"],
+      "rules": [
+        "budget/tool-count"
+      ],
       "url": "https://code.visualstudio.com/docs/agents/run/tools",
       "checked": "2026-12-08",
       "quotes": [
         "Cannot have more than 128 tools per request",
         "github.copilot.chat.virtualTools.threshold"
+      ]
+    },
+    {
+      "id": "mcp-spec-tool-names",
+      "rules": [
+        "name/spec"
+      ],
+      "url": "https://modelcontextprotocol.io/specification/latest/server/tools",
+      "checked": "2026-12-09",
+      "quotes": [
+        "Tool names SHOULD be between 1 and 128 characters in length (inclusive).",
+        "Tool names SHOULD be considered case-sensitive."
+      ]
+    },
+    {
+      "id": "anthropic-tool-name",
+      "rules": [
+        "name/api-charset",
+        "name/claude-code-prefix"
+      ],
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "checked": "2026-12-09",
+      "quotes": [
+        "^[a-zA-Z0-9_-]{1,128}$"
+      ]
+    },
+    {
+      "id": "claude-code-name-limit",
+      "rules": [
+        "name/claude-code-prefix"
+      ],
+      "url": "https://code.claude.com/docs/en/errors.md",
+      "checked": "2026-12-09",
+      "quotes": [
+        "the API accepts at most 128",
+        "tools.N.custom.name: String should have at most 128 characters"
+      ]
+    },
+    {
+      "id": "openai-function-name",
+      "rules": [
+        "name/api-charset"
+      ],
+      "url": "https://unpkg.com/openai/src/resources/shared.ts",
+      "checked": "2026-12-09",
+      "$comment": "OpenAI's official Node SDK, generated from its API spec; unpkg serves the latest release.",
+      "quotes": [
+        "The name of the function to be called. Must be a-z, A-Z, 0-9, or contain",
+        "underscores and dashes, with a maximum length of 64."
+      ]
+    },
+    {
+      "id": "gemini-function-name",
+      "rules": [
+        "name/gemini"
+      ],
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/FunctionDeclaration",
+      "checked": "2026-12-09",
+      "quotes": [
+        "Must start with a letter or an underscore.",
+        "with a maximum length of 64"
+      ],
+      "$comment": "Pins the start character and length. The allowed-character list is worded differently across Google's pages (the Vertex v1beta1 page said 'underscores, dots and dashes'), so it is not pinned."
+    },
+    {
+      "id": "cursor-name-length",
+      "rules": [
+        "name/cursor-length"
+      ],
+      "url": "https://forum.cursor.com/t/google-gws-cli-tool-names-too-long/153918",
+      "checked": "2026-12-09",
+      "$comment": "Forum reply (post 4, 2026-03-07); Cursor documents no limit on its own docs pages.",
+      "quotes": [
+        "The combined length of the server name plus the tool name can't be more than 60 characters"
       ]
     }
   ]

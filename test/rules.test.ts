@@ -21,11 +21,28 @@ describe("names", () => {
   it("Gemini names must start with a letter or underscore", () => {
     expect(rulesHit(check([ok("1password_lookup")]))).toContain("name/gemini");
   });
-  it("computes Claude Code's mcp__alias__tool limit from the alias", () => {
-    const name = "x".repeat(50);
-    expect(rulesHit(check([ok(name)], { alias: "gh" }))).not.toContain("name/claude-code-prefix"); // 5+2+2+50 = 59
-    const f = check([ok(name)], { alias: "my-company-github" }); // 5+17+2+50 = 74
-    expect(f.find((x) => x.rule === "name/claude-code-prefix")?.message).toContain("74 chars");
+  it("names of 65-128 chars fail only for OpenAI; Anthropic accepts up to 128", () => {
+    const long = "a".repeat(80);
+    const f = check([ok(long)]);
+    const api = f.find((x) => x.rule === "name/api-charset");
+    expect(api?.clients).toEqual(["openai"]);
+    expect(api?.message).toContain("80 chars; OpenAI rejects tool names over 64");
+    expect(api?.fix).toBe(`Use "${"a".repeat(64)}".`);
+    expect(rulesHit(check([ok(long)], { clients: ["claude"] }))).not.toContain("name/api-charset");
+    expect(rulesHit(check([ok("a".repeat(64))]))).not.toContain("name/api-charset");
+  });
+  it("a long dotted name names both problems", () => {
+    const f = check([ok(`files.${"r".repeat(70)}`)]);
+    const api = f.find((x) => x.rule === "name/api-charset");
+    expect(api?.clients).toEqual(["claude", "openai"]);
+    expect(api?.message).toMatch(/contains "\." which OpenAI and Anthropic reject.*, and is 76 chars/);
+  });
+  it("computes Claude Code's mcp__alias__tool limit (128) from the alias", () => {
+    expect(rulesHit(check([ok("x".repeat(104))], { alias: "my-company-github" }))).not.toContain("name/claude-code-prefix"); // 5+17+2+104 = 128
+    const f = check([ok("x".repeat(105))], { alias: "my-company-github" }); // 129
+    const cc = f.find((x) => x.rule === "name/claude-code-prefix");
+    expect(cc?.message).toContain("129 chars");
+    expect(cc?.fix).toContain("at most 104 chars");
   });
   it("Cursor: alias + tool over 60 is a warning, exactly 60 passes", () => {
     expect(rulesHit(check([ok("y".repeat(55))], { alias: "abcde" }))).not.toContain("name/cursor-length");

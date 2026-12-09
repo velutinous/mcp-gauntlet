@@ -1,10 +1,14 @@
 import type { Finding, Rule } from "../types.js";
 
 const MCP_NAME = /^[A-Za-z0-9_.-]{1,128}$/;
-const API_NAME = /^[A-Za-z0-9_-]{1,64}$/; // OpenAI and Anthropic function/tool names
+// OpenAI function names: SDK doc comment "a-z, A-Z, 0-9, or contain underscores and dashes, with a maximum length of 64".
+const OPENAI_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+// Anthropic tool names: "Must match the regex ^[a-zA-Z0-9_-]{1,128}$" (platform.claude.com, define-tools; pinned in docs/sources.json).
+const ANTHROPIC_NAME = /^[A-Za-z0-9_-]{1,128}$/;
 const GEMINI_NAME = /^[A-Za-z_][A-Za-z0-9_.:-]{0,63}$/;
 
-export const CLAUDE_CODE_MAX = 64;
+/** Claude Code: "its name has N characters and the API accepts at most 128" (code.claude.com/docs/en/errors). */
+export const CLAUDE_CODE_MAX = 128;
 export const CURSOR_MAX = 60;
 
 export const nameRules: Rule[] = [
@@ -50,23 +54,32 @@ export const nameRules: Rule[] = [
   },
   {
     id: "name/api-charset",
-    summary: "Names are accepted unchanged by the OpenAI and Anthropic APIs (^[A-Za-z0-9_-]{1,64}$)",
+    summary: "Names are accepted unchanged by the Anthropic API (^[A-Za-z0-9_-]{1,128}$) and the OpenAI API (^[A-Za-z0-9_-]{1,64}$)",
     check({ surface, clients }) {
-      const affected = (["claude", "openai"] as const).filter((c) => clients.has(c));
-      if (!affected.length) return [];
-      return surface.tools
-        .filter((t) => MCP_NAME.test(t.name) && !API_NAME.test(t.name))
-        .map<Finding>((t) => ({
+      const out: Finding[] = [];
+      for (const t of surface.tools) {
+        if (!MCP_NAME.test(t.name)) continue; // name/spec already reports it
+        const affected = [
+          ...(clients.has("claude") && !ANTHROPIC_NAME.test(t.name) ? (["claude"] as const) : []),
+          ...(clients.has("openai") && !OPENAI_NAME.test(t.name) ? (["openai"] as const) : []),
+        ];
+        if (!affected.length) continue;
+        const dot = t.name.includes(".");
+        const who = affected.length === 2 ? "OpenAI and Anthropic reject" : affected[0] === "openai" ? "OpenAI rejects" : "Anthropic rejects";
+        const parts = [
+          ...(dot ? [`contains "." which ${who} in tool names; clients either fail or silently rename it`] : []),
+          ...(t.name.length > 64 && affected.includes("openai") ? [`is ${t.name.length} chars; OpenAI rejects tool names over 64 (Anthropic accepts up to 128)`] : []),
+        ];
+        out.push({
           rule: "name/api-charset",
           severity: "error",
           clients: [...affected],
           target: `tool:${t.name}`,
-          message:
-            t.name.length > 64
-              ? `"${t.name}" is ${t.name.length} chars; OpenAI and Anthropic reject tool names over 64.`
-              : `"${t.name}" contains "." which OpenAI and Anthropic reject in tool names; clients either fail or silently rename it.`,
-          fix: `Use "${suggest(t.name, 64)}".`,
-        }));
+          message: `"${t.name}" ${parts.join(", and ")}.`,
+          fix: `Use "${suggest(t.name, affected.includes("openai") ? 64 : 128)}".`,
+        });
+      }
+      return out;
     },
   },
   {
@@ -99,7 +112,7 @@ export const nameRules: Rule[] = [
           severity: "error",
           clients: ["claude-code"],
           target: `tool:${t.name}`,
-          message: `Claude Code exposes this tool as "${full}" (${full.length} chars), over its ${CLAUDE_CODE_MAX}-char limit, so the API rejects the whole tool list.`,
+          message: `Claude Code exposes this tool as "${full}" (${full.length} chars), over the API's ${CLAUDE_CODE_MAX}-char limit. Current Claude Code leaves the tool out ("is not sent to Claude"); where the name reaches the API, the request fails.`,
           fix: `Shorten the tool name to at most ${Math.max(1, CLAUDE_CODE_MAX - 7 - serverAlias.length)} chars, or tell users to register the server under a shorter name than "${serverAlias}".`,
         }));
     },

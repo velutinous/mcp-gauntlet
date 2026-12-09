@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-09_
 
 ## Current objective
 
@@ -34,10 +34,13 @@ Make mcp-gauntlet the standard pre-release check for MCP servers: one command, i
 - **Releases come from a workflow** that tags and releases when `package.json`'s version has no tag. Bump the version and CHANGELOG, merge, and the release happens.
 - **npm trusted publishing was dropped** (Luca, 2026-12-06). The workflow still tries `npm stage publish`, marked `continue-on-error`, so adding a trusted publisher on npmjs.com later turns it on with no code change.
 - **Rule sources are checked by passage, not by page hash** (2026-12-08). Docs pages change markup, navigation and dates constantly, so a whole-page hash would open an issue nearly every week. `docs/sources.json` pins the exact sentences each rule relies on; the weekly job reports only when one of those disappears.
+- **Claude's name limits follow Anthropic's current docs: 128, not 64** (2026-12-09). Pinning the sources found that Anthropic's *Define tools* page now gives `^[a-zA-Z0-9_-]{1,128}$` and Claude Code's error reference says "the API accepts at most 128". OpenAI stays at 64 (its SDK doc comment). `name/api-charset` and `name/claude-code-prefix` were changed to match; the README demo now shows Cursor's 60-character limit instead.
+- **Forum posts are pinned when they are the only source** (Cursor's 60-character limit), with a note in sources.json that they are not documentation. Rules whose only source is an API error message are listed as unpinned in docs/rules.md.
 - **Case study servers run only on GitHub-hosted runners,** never on a maintainer's machine.
 
 ## Test results
 
+- 2026-12-09: rule sources pinned and Claude name limits changed to 128: `npm run lint` clean; `npm test` 69 of 69 passing (Node 22, Linux). The live source check runs only in Actions (no internet in the dev sandbox).
 - 2026-12-09: after merging main (PR 12 and 13) into this branch: `npm run lint` clean; `npm test` 67 of 67 passing (Node 22, Linux).
 - 2026-12-08: `npm run lint` clean; `npm test` 59 of 59 passing (Node 22, Linux), with two new tests for the `schema/gemini-subset` message and fix.
 - 2026-12-08: `npm run lint` clean; `npm test` 65 of 65 passing (Node 22, Linux), including 8 offline tests of the source check.

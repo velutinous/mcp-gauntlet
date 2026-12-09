@@ -12,7 +12,11 @@ A finding marked `mcp` affects every client, so it counts against all of them in
 
 The `vscode` client (VS Code with GitHub Copilot) only has rules that VS Code documents itself. So far that is the 128-tool cap in `budget/tool-count`. VS Code's docs (read 2026-12-06) state no limits on tool name length, schema features or description length, so mcp-gauntlet does not guess any. VS Code sends tools to the model the user picks, so also select the clients for the model providers your users are likely to choose.
 
-Rules that rest on a web page are listed in [`sources.json`](sources.json) with the exact passages they rely on. A weekly workflow (`.github/workflows/sources.yml`) re-reads each page and opens one "Rule sources changed" issue when a passage is gone or the page cannot be fetched, so a client's changed limit does not go unnoticed. So far only the VS Code page is listed; the other sources above are named but not yet pinned to a URL and passage.
+Rules that rest on a web page are listed in [`sources.json`](sources.json) with the exact passages they rely on. A weekly workflow (`.github/workflows/sources.yml`) re-reads each page and opens one "Rule sources changed" issue when a passage is gone or the page cannot be fetched, so a client's changed limit does not go unnoticed. Every rule that rests on a public page is pinned. These are not, because their only source is an error message or a forum report with no documentation page behind it:
+
+- `budget/tool-count` for OpenAI: the 128-tool cap is known from the API's error (`array_above_max_length`); OpenAI's docs pages do not state it.
+- `schema/gemini-enum`: known from Gemini API error reports on discuss.ai.google.dev.
+- `schema/gemini-subset`, `schema/typed-properties`: describe how many integrations convert schemas, not a single vendor rule.
 
 ## Protocol
 
@@ -28,13 +32,13 @@ MCP tool names should be 1-128 characters of `A-Z a-z 0-9 _ - .`. Source: MCP sp
 Duplicate names are an error. Names that differ only by case (`echo` and `Echo`) are a warning, because some clients and most models treat them as the same tool.
 
 ### `name/api-charset` (error: Claude, OpenAI)
-The Anthropic Messages API and the OpenAI function-calling API take names matching `^[a-zA-Z0-9_-]{1,64}$`. A dot or a 65th character gets the request rejected. Some clients rewrite names first, which then breaks any instructions or prompts that mention the original name.
+The Anthropic Messages API takes tool names matching `^[a-zA-Z0-9_-]{1,128}$` (its [*Define tools*](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) page, read 2026-12-09; it used to be `{1,64}`). The OpenAI API takes function names of `a-z, A-Z, 0-9`, underscores and dashes, at most 64 characters (the doc comment in OpenAI's official SDK, which is generated from its API spec). So a dot is an error for both, and a name of 65 to 128 characters only for OpenAI. Some clients rewrite names first, which then breaks any instructions or prompts that mention the original name.
 
 ### `name/gemini` (error: Gemini)
-Gemini function names must start with a letter or underscore, contain only `a-z A-Z 0-9 _ . : -`, and be at most 64 characters.
+Gemini function names must start with a letter or underscore, contain only `a-z A-Z 0-9 _ . : -`, and be at most 64 characters. Google's [`FunctionDeclaration` reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/FunctionDeclaration) gives the start character and the 64 limit. Its older Vertex AI version listed letters, digits, underscores, dots and dashes; colons come from the Gemini API's own reference and are not yet confirmed against the live API, so mcp-gauntlet gives the benefit of the doubt and accepts them. Firebase's SDK docs list only underscores and dashes, so a name with `.` or `:` may still be rejected by an older client library.
 
 ### `name/claude-code-prefix` (error: Claude Code)
-Claude Code exposes MCP tools to the model as `mcp__<server>__<tool>`, where `<server>` is the name the user gave the server in their config. The full string must fit in 64 characters, or the API call fails with `tools.N.custom.name: String should have at most 64 characters`. Set `--name` to the alias you tell users to use. The fix tells you the longest tool name that fits.
+Claude Code exposes MCP tools to the model as `mcp__<server>__<tool>`, where `<server>` is the name the user gave the server in their config. The full string must fit in 128 characters, the API's limit. Claude Code's [error reference](https://code.claude.com/docs/en/errors#mcp-tool-name-over-128-characters) lists both outcomes: current versions leave the tool out (`Tool "mcp__<server>__<tool>" is not sent to Claude: its name has <N> characters and the API accepts at most 128`), and where the name does reach the API the request fails with `tools.N.custom.name: String should have at most 128 characters`. (It used to be 64.) Set `--name` to the alias you tell users to use. The fix tells you the longest tool name that fits.
 
 ### `name/cursor-length` (warning: Cursor)
 Cursor limits the server name plus the tool name to 60 characters combined. Above that, it warns, and the model sees a truncated name with a hash suffix. Source: Cursor staff on forum.cursor.com ("MCP tool names too long" threads, 2026).
