@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Current objective
 
@@ -37,6 +37,7 @@ Make mcp-gauntlet the standard pre-release check for MCP servers: one command, i
 
 ## Test results
 
+- 2026-12-08: `npm run lint` clean; `npm test` 59 of 59 passing (Node 22, Linux), with two new tests for the `schema/gemini-subset` message and fix.
 - 2026-12-07: `npm run lint` clean; `npm test` 57 of 57 passing (Node 22, Linux). CI runs Node 20, 22 and 24 on Linux, macOS and Windows plus a dogfood job.
 - 2026-12-06: case study, 10 of 10 servers checked, no error-level findings, 5 warnings assessed.
 
