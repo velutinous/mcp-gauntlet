@@ -67,11 +67,11 @@
       "rules": [
         "name/gemini"
       ],
-      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/FunctionDeclaration",
+      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/FunctionDeclaration",
       "checked": "2026-12-09",
       "quotes": [
         "Must start with a letter or an underscore.",
-        "underscores, colons, dots, and dashes, with a maximum length of 64"
+        "or contain underscores, dots and dashes, with a maximum length of 64."
       ]
     },
     {
