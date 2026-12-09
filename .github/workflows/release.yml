@@ -49,6 +49,7 @@ jobs:
           awk -v v="${TAG#v}" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
           gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
       - name: Stage the release on npm (a maintainer approves it under Staged Packages)
+        id: npm
         if: steps.version.outputs.on_npm == 'false'
         # Needs a trusted publisher for this workflow on npmjs.com. Until one exists this step
         # fails without blocking the GitHub release, and a maintainer publishes by hand.
@@ -56,3 +57,12 @@ jobs:
         run: |
           npm install -g npm@latest
           npm stage publish --access public
+      # continue-on-error turns a failed npm step green, so say plainly when npm is behind.
+      - name: Warn when this version is not on npm
+        if: steps.version.outputs.on_npm == 'false' && steps.npm.outcome == 'failure'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          msg="${TAG#v} is not on npm: staging it failed (see the step above). Publish by hand from the $TAG tag with 'npm publish --access public', or add a trusted publisher for this workflow on npmjs.com."
+          echo "::warning title=npm is behind the GitHub release::$msg"
+          { echo "### npm is behind the GitHub release"; echo; echo "$msg"; } >> "$GITHUB_STEP_SUMMARY"
