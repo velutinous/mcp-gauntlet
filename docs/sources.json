@@ -67,24 +67,13 @@
       "rules": [
         "name/gemini"
       ],
-      "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1beta1/FunctionDeclaration",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/FunctionDeclaration",
       "checked": "2026-12-09",
       "quotes": [
         "Must start with a letter or an underscore.",
-        "or contain underscores, dots and dashes, with a maximum length of 64."
-      ]
-    },
-    {
-      "id": "gemini-function-name-b",
-      "rules": [
-        "name/gemini"
+        "with a maximum length of 64"
       ],
-      "url": "https://cloud.google.com/vertex-ai/docs/reference/rest/v1beta1/FunctionDeclaration",
-      "checked": "2026-12-09",
-      "quotes": [
-        "Must start with a letter or an underscore.",
-        "or contain underscores, dots and dashes, with a maximum length of 64."
-      ]
+      "$comment": "Pins the start character and length. The allowed-character list is worded differently across Google's pages (the Vertex v1beta1 page said 'underscores, dots and dashes'), so it is not pinned."
     },
     {
       "id": "cursor-name-length",
