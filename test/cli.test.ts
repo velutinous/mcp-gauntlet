@@ -37,7 +37,7 @@ describe("cli against real servers", () => {
   });
 
   it("--clients narrows what can fail", () => {
-    const r = run(["--clients", "gemini", "--disable", "protocol/tools-list,schema/root-object,schema/required-known,name/unique,schema/gemini-enum,schema/array-items,docs/tool-description,schema/typed-properties", "--format", "json", "--", "node", fixture, "bad"]);
+    const r = run(["--clients", "gemini", "--disable", "protocol/tools-list,schema/root-object,schema/required-known,name/unique,schema/gemini-enum,schema/array-items,docs/tool-description,schema/typed-properties,name/gemini", "--format", "json", "--", "node", fixture, "bad"]);
     const report = JSON.parse(r.out);
     expect(report.findings.filter((f: { severity: string }) => f.severity === "error")).toEqual([]);
     expect(r.code).toBe(0);

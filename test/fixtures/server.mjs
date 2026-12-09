@@ -65,7 +65,7 @@ const tools = {
       },
     },
     {
-      name: "a_really_long_tool_name_that_keeps_going_and_going_forever",
+      name: `a_really_long_tool_name_that_keeps_going_and_going_forever_${"and_on".repeat(10)}`, // 119 chars: valid MCP, too long for Claude Code
       description: "Does many things for many people in many situations.",
       inputSchema: { anyOf: [{ type: "object" }, { type: "string" }] },
     },
