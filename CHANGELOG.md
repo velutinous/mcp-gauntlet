@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `schema/gemini-subset` now names the actual type array and its location (for example `["boolean","string"] at /properties/nextThoughtNeeded (+2 more)`) instead of always quoting `["string","null"]`, and its fix only suggests what applies: `"nullable": true` for `["T","null"]` pairs, a single type or `anyOf` for other unions, and nothing about `$ref` when there is none. Found while reviewing the case study.
+- Release workflow: when staging on npm fails, the run now shows a warning annotation and a job-summary note saying npm is behind the GitHub release. Before, `continue-on-error` made the run look fully green: the 0.3.0 run did, although npm rejected it with E401 and 0.3.0 never reached npm.
 - New weekly workflow that re-reads the pages the rules cite (listed with their key passages in `docs/sources.json`) and opens or updates one issue when a passage disappears, so out-of-date rules get noticed. It also runs on pull requests that change the list. Repository tooling only; the CLI and Action are unchanged.
 - docs/rules.md: VS Code moved its tools page to `/docs/agents/run/tools` and dropped the "maximum of 128 tools" FAQ sentence; `budget/tool-count` now cites the new page and the error text it still documents. Found by the new check on its first run.
 

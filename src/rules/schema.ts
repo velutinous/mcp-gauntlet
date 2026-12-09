@@ -197,22 +197,36 @@ export const schemaRules: Rule[] = [
       const out: Finding[] = [];
       for (const t of surface.tools) {
         const hits = new Set<string>();
-        let typeArray = false;
+        const typeArrays: { pointer: string; types: unknown[] }[] = [];
         let emptyObject: string | null = null;
         for (const n of walkSchema(t.inputSchema)) {
           for (const k of GEMINI_UNSUPPORTED) if (n.schema[k] !== undefined) hits.add(k);
-          if (Array.isArray(n.schema.type)) typeArray = true;
+          if (Array.isArray(n.schema.type)) typeArrays.push({ pointer: n.pointer || "/", types: n.schema.type });
           if (n.pointer && schemaTypes(n.schema).includes("object") && !n.schema.properties && emptyObject === null) emptyObject = n.pointer;
         }
-        if (hits.size || typeArray)
+        if (hits.size || typeArrays.length) {
+          const uses = [...hits].map((h) => `"${h}"`);
+          if (typeArrays.length) {
+            const first = typeArrays[0];
+            uses.push(`type array ${JSON.stringify(first.types)} at ${first.pointer}${typeArrays.length > 1 ? ` (+${typeArrays.length - 1} more)` : ""}`);
+          }
+          // A [T, "null"] pair maps onto OpenAPI's nullable flag; any other union does not.
+          const nullablePair = (ts: unknown[]) => ts.length === 2 && ts.includes("null");
+          const fixes: string[] = [];
+          if (hits.has("$ref")) fixes.push("inline $ref definitions");
+          if ([...hits].some((k) => k !== "$ref"))
+            fixes.push("replace oneOf/allOf and other unsupported keywords with anyOf, enum or flat properties");
+          if (typeArrays.some((a) => nullablePair(a.types))) fixes.push('use "nullable": true instead of ["T", "null"] type arrays');
+          if (typeArrays.some((a) => !nullablePair(a.types))) fixes.push("pick a single type, or use anyOf with one type per branch, instead of multi-type arrays");
           out.push({
             rule: "schema/gemini-subset",
             severity: "warning",
             clients: ["gemini"],
             target: tgt(t, ""),
-            message: `Uses ${[...hits].map((h) => `"${h}"`).concat(typeArray ? ['type arrays like ["string","null"]'] : []).join(", ")}, outside the OpenAPI subset many Gemini integrations convert to; expect 400 errors or dropped constraints.`,
-            fix: 'Inline $ref definitions, replace oneOf/allOf with anyOf or flat properties, and use "nullable": true instead of type arrays.',
+            message: `Uses ${uses.join(", ")}, outside the OpenAPI subset many Gemini integrations convert to; expect 400 errors or dropped constraints.`,
+            fix: `${fixes.join("; ").replace(/^./, (c) => c.toUpperCase())}.`,
           });
+        }
         if (emptyObject !== null)
           out.push({
             rule: "schema/gemini-subset",

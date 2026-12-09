@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Current objective
 
@@ -38,13 +38,15 @@ Make mcp-gauntlet the standard pre-release check for MCP servers: one command, i
 
 ## Test results
 
+- 2026-12-09: after merging main (PR 12 and 13) into this branch: `npm run lint` clean; `npm test` 67 of 67 passing (Node 22, Linux).
+- 2026-12-08: `npm run lint` clean; `npm test` 59 of 59 passing (Node 22, Linux), with two new tests for the `schema/gemini-subset` message and fix.
 - 2026-12-08: `npm run lint` clean; `npm test` 65 of 65 passing (Node 22, Linux), including 8 offline tests of the source check.
 - 2026-12-07: `npm run lint` clean; `npm test` 57 of 57 passing (Node 22, Linux). CI runs Node 20, 22 and 24 on Linux, macOS and Windows plus a dogfood job.
 - 2026-12-06: case study, 10 of 10 servers checked, no error-level findings, 5 warnings assessed.
 
 ## Remaining blockers
 
-- **npm lags GitHub releases.** `npx mcp-gauntlet` installs 0.2.0 until a maintainer runs `npm publish` for 0.3.0 (needs Luca's npm 2FA) or sets up a trusted publisher.
+- **npm lags GitHub releases.** `npx mcp-gauntlet` installs 0.2.0 until a maintainer runs `npm publish` for 0.3.0 (needs Luca's npm 2FA) or sets up a trusted publisher. Checked 2026-12-08: the 0.3.0 release run's npm step failed with E401 (no trusted publisher), so nothing is staged; the run only looked green because of `continue-on-error`.
 
 ## Backlog (bounded)
 

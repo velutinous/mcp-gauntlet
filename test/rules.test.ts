@@ -83,6 +83,22 @@ describe("schemas", () => {
     expect(f).toHaveLength(2);
     expect(f[0].message + f[1].message).toMatch(/\$ref.*type arrays|type arrays.*\$ref|no properties/s);
   });
+  it("Gemini: names the actual type array and where it is, not a fixed example", () => {
+    const s = { type: "object", properties: { flag: { type: ["boolean", "string"] }, more: { type: ["integer", "string"] } } };
+    const f = check([ok("t", { inputSchema: s })], { clients: ["gemini"] }).filter((x) => x.rule === "schema/gemini-subset");
+    expect(f).toHaveLength(1);
+    expect(f[0].message).toContain('["boolean","string"] at /properties/flag (+1 more)');
+    expect(f[0].message).not.toContain('["string","null"]');
+    expect(f[0].fix).toContain("anyOf");
+    expect(f[0].fix).not.toContain("nullable");
+  });
+  it("Gemini: a nullable type array gets the nullable fix", () => {
+    const s = { type: "object", properties: { b: { type: ["string", "null"] } } };
+    const f = check([ok("t", { inputSchema: s })], { clients: ["gemini"] }).filter((x) => x.rule === "schema/gemini-subset");
+    expect(f[0].message).toContain('["string","null"] at /properties/b');
+    expect(f[0].fix).toContain('"nullable": true');
+    expect(f[0].fix).not.toContain("$ref");
+  });
   it("OpenAI strict readiness is an info note listing the problem", () => {
     const f = check([ok("t", { inputSchema: { type: "object", properties: { q: { type: "string", description: "x" } } } })]);
     const n = f.find((x) => x.rule === "schema/openai-strict");
