@@ -44,12 +44,12 @@ The five warnings, and what we think of each:
 | Server | Rule | Finding | Assessment |
 |-|-|-|-|
 | playwright | `schema/gemini-subset` | `browser_drop` parameter `data` is a free-form object with no `properties` | **Candidate upstream report.** Gemini's function declarations reject or mishandle empty object schemas. Not yet reproduced against the Gemini API. |
-| sequential-thinking | `schema/gemini-subset` | Uses JSON Schema type arrays such as `["string","null"]` | **Candidate upstream report**, same caveat. Many Gemini integrations convert to the OpenAPI subset, which has `nullable` instead. |
+| sequential-thinking | `schema/gemini-subset` | Uses the JSON Schema type array `["boolean","string"]` on `nextThoughtNeeded` and two other flags | **Candidate upstream report**, same caveat. Many Gemini integrations convert to the OpenAPI subset, whose `nullable` flag covers only `["T","null"]`, so a boolean-or-string union has no direct equivalent there. |
 | chrome-devtools | `budget/tokens` | 33 tool definitions cost about 8,900 tokens per request | Against mcp-gauntlet's default budget of 8,000, not a client limit. A fair design note, not a bug. |
 | chrome-devtools | `docs/description-length` | `get_css_styles` description is 1,124 characters | Against the default 1,024-character budget. Some clients truncate long descriptions; not verified for this tool. |
 | context7 | `docs/description-length` | `resolve-library-id` description is 1,839 characters | Same as above. |
 
-No warning turned out to be a bug in mcp-gauntlet's own rules on this sample.
+No warning turned out to be a bug in mcp-gauntlet's own rules on this sample. One message was misleading, though: in the committed `sequential-thinking.json` (produced by 0.2.x), the finding says "type arrays like `[\"string\",\"null\"]`" and suggests `"nullable": true`, which is a fixed example that does not match this server's `["boolean","string"]`. Later versions name the actual type array and where it is, and only suggest `nullable` for `["T","null"]` pairs. The committed results are left as they were produced.
 
 ### How these files were produced
 

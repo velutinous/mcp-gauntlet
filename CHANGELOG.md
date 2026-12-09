@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `schema/gemini-subset` now names the actual type array and its location (for example `["boolean","string"] at /properties/nextThoughtNeeded (+2 more)`) instead of always quoting `["string","null"]`, and its fix only suggests what applies: `"nullable": true` for `["T","null"]` pairs, a single type or `anyOf` for other unions, and nothing about `$ref` when there is none. Found while reviewing the case study.
 - Release workflow: when staging on npm fails, the run now shows a warning annotation and a job-summary note saying npm is behind the GitHub release. Before, `continue-on-error` made the run look fully green: the 0.3.0 run did, although npm rejected it with E401 and 0.3.0 never reached npm.
 
 ## 0.3.0 (2026-12-07)

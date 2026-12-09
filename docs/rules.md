@@ -64,7 +64,7 @@ Strict mode (`strict: true`) needs `additionalProperties: false` on every object
 Gemini accepts `enum` only on strings (`enum: only allowed for STRING type`), and rejects empty values (`enum[0]: cannot be empty`). Source: error reports on discuss.ai.google.dev.
 
 ### `schema/gemini-subset` (warning: Gemini)
-Many Gemini integrations convert tool schemas to the OpenAPI subset that Gemini function declarations use. That subset has no `$ref`, `oneOf`, `allOf`, `not`, `if/then/else`, `patternProperties`, `const` or type arrays (`["string", "null"]`), and requires objects to have `properties`. Newer Gemini APIs accept more JSON Schema, but many clients still convert, so expect either 400 errors or constraints being silently dropped.
+Many Gemini integrations convert tool schemas to the OpenAPI subset that Gemini function declarations use. That subset has no `$ref`, `oneOf`, `allOf`, `not`, `if/then/else`, `patternProperties`, `const` or type arrays (`["string", "null"]` maps to `nullable: true`; a union such as `["boolean", "string"]` has no direct equivalent), and requires objects to have `properties`. Newer Gemini APIs accept more JSON Schema, but many clients still convert, so expect either 400 errors or constraints being silently dropped.
 
 ### `schema/output-object` (error, all)
 `outputSchema` must have `"type": "object"`, because `structuredContent` is always an object.
