@@ -21,6 +21,6 @@ Adding a rule:
 - Put it in `src/rules/names.ts`, `schema.ts` or `docs.ts`. A rule is `{ id, summary, check(ctx) => Finding[] }`.
 - Say which clients it affects, and only report it when those clients are selected.
 - Write the message as what will happen to users, and add a `fix` where one is possible.
-- Add a passing and a failing case to `test/rules.test.ts`, and document the rule and its source in `docs/rules.md`.
+- Add a passing and a failing case to `test/rules.test.ts`, and document the rule and its source in `docs/rules.md`. If the source is a web page, add it to `docs/sources.json` with the passage the rule depends on, so the weekly source check notices when it changes (`node scripts/check-sources.mjs` runs it locally).
 
 Keep runtime dependencies to the MCP SDK, Ajv and zod.

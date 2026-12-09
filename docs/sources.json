@@ -1,0 +1,15 @@
+{
+  "$comment": "Pages that docs/rules.md relies on, with the exact passages a rule depends on. scripts/check-sources.mjs fetches each page weekly and reports a passage that is no longer on it. Add an entry whenever a rule cites a page.",
+  "sources": [
+    {
+      "id": "vscode-tool-cap",
+      "rules": ["budget/tool-count"],
+      "url": "https://code.visualstudio.com/docs/agents/run/tools",
+      "checked": "2026-12-08",
+      "quotes": [
+        "Cannot have more than 128 tools per request",
+        "github.copilot.chat.virtualTools.threshold"
+      ]
+    }
+  ]
+}
