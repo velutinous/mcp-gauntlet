@@ -37,7 +37,7 @@ jobs:
           SERVER: ${{ toJSON(matrix.server) }}
           COMMAND: ${{ matrix.server.command }}
         run: bash case-study/run-one.sh
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: case-study-${{ matrix.server.id }}
@@ -54,7 +54,7 @@ jobs:
           pattern: case-study-*
           path: results
           merge-multiple: true
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: case-study-results
           path: results/
